@@ -66,6 +66,10 @@ export default function createNavMovement(nav: NavState, blocked: () => boolean)
         const from = nav.position().tile;
         const normalizedDir = normalizeDirection(dir);
         const to = targetForDir(from, normalizedDir);
+        if (nav.occupantsAt(to).length > 0) {
+            nav.occupantsAt(to).forEach(occ => occ.onBump?.());
+            return false;
+        }
         if (canMoveTo(from, normalizedDir, to))
             nav.moveTo(to);
         // todo: return or signal outcome, depending on implementation

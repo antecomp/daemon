@@ -11,7 +11,8 @@ export type NavState = {
     position: Accessor<NavPlayerPosition>,
     // returns release function
     occupy: (tile: Occupant['tile'], onBump?: Occupant['onBump']) => () => void;
-    isOccupied: (tile: NavCoord) => boolean
+    isOccupied: (tile: NavCoord) => boolean,
+    occupantsAt: (tile: NavCoord) => Occupant[]
 }
 
 export type NavPlayerPosition = {
@@ -60,8 +61,10 @@ export default function createNavState(init: NavMap): NavState {
     }
 
     const isOccupied = (tile: NavCoord) => occupants().some(o => o.tile === tile);
+    const occupantsAt = (tile: NavCoord) => occupants().filter(o => o.tile === tile);
 
     return {
-        navmap, setNm, moveTo, warpTo, position, occupy, isOccupied
+        navmap, setNm, moveTo, warpTo, position, 
+        occupy, isOccupied, occupantsAt
     }
 }
