@@ -58,7 +58,7 @@ export default function createNavMovement(nav: NavState, blocked: () => boolean)
         const current = nav.navmap.tiles[from];
         if (!current || (current.edges & dirEdge[dir])) return false;
         const target = nav.navmap.tiles[to];
-        if (!target || !target.active /* || todo is occupied */) return false;
+        if (!target || !target.active || nav.isOccupied(to)) return false;
         return true;
     }
 
@@ -155,7 +155,7 @@ export default function createNavMovement(nav: NavState, blocked: () => boolean)
     onCleanup(() => {
         document.removeEventListener('keydown', handleKeyDown);
         document.removeEventListener('keyup', handleKeyUp);
-        if(raf !== null) {
+        if (raf !== null) {
             cancelAnimationFrame(raf);
             raf = null;
         }
