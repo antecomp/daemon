@@ -5,6 +5,7 @@ import createNavState, { NavState } from "./createNavState";
 import createNavCamera from "./createNavCamera";
 import createNavMovement from "./createNavMovement";
 import { NavProvider } from "./navContext";
+import { sceneLock } from "@/app/shell/locks/UILockManager";
 
 export type Nav = {
     state: NavState;
@@ -15,7 +16,7 @@ export type Nav = {
 export default function createNav(map: NavMap, sway: SwayLimits) {
     const state = createNavState(map);
     const camera = createNavCamera(state, sway);
-    const movement = createNavMovement(state, camera.isOverridden);
+    const movement = createNavMovement(state, () => camera.isOverridden() || sceneLock.isLocked());
     const nav: Nav = { state, camera, movement };
 
     const Provider = (props: ParentProps) => (
