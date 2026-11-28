@@ -8,20 +8,16 @@ import world from './assets/world1.glb';
 import NM from './assets/NM.json';
 import applyRoomEnvironment from "@/3d/pipeline/applyRoomEnvironment";
 import { NavProvider } from "@/3d/nav/navContext";
-import createNavState from "@/3d/nav/createNavState";
-import createNavCamera from "@/3d/nav/createNavCamera";
+import createNav from "@/3d/nav/createNav";
 import { DGDEV } from "@/devtools/dev";
-import createNavMovement from "@/3d/nav/createNavMovement";
 
 export default function TestB() {
-    const nav = createNavState(NM as NavMap);
-    const cam = createNavCamera(nav, { maxYaw: 20, maxPitch: 20 });
-    createNavMovement(nav, cam.isOverridden);
+    const nav = createNav(NM as NavMap, { maxYaw: 20, maxPitch: 20 });
     let sceneRef!: Scene;
     useDGShader(() => sceneRef);
     applyRoomEnvironment(() => sceneRef);
 
-    DGDEV.attach(nav, 'tnav');
+    DGDEV.attach(nav.state, 'tnav');
 
     return (
         <NavProvider nav={nav}>
@@ -33,7 +29,7 @@ export default function TestB() {
                 physically-correct-lights
                 perspective="800"
             >
-                <cam.Camera/>
+                <nav.camera.Camera/>
 
                 <lume-gltf-model
                     align-point="0.5 0.5"

@@ -1,5 +1,5 @@
 import { SparseRecord } from "@/shared/types/misc.types";
-import { NavAction } from "../tilenav/tilenav.types";
+import { NavAction } from "./nav.types";
 
 type ActionTiming = {
     initialDelay: number;

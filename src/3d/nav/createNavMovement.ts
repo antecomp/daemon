@@ -1,4 +1,5 @@
-import { Direction, NavAction, NavActionEvent, NavCoord, NavTileMask } from "../tilenav/tilenav.types";
+import { Direction, NavCoord, NavTileMask } from "../tilenav/tilenav.types";
+import { NavAction, NavEvent } from "./nav.types";
 import { navCoordToTuple } from "../tilenav/tilenav.utils";
 import { NavState } from "./createNavState";
 import { onCleanup, onMount } from "solid-js";
@@ -31,13 +32,13 @@ export default function createNavMovement(nav: NavState, blocked: () => boolean)
     const heldActions = new Set<NavAction>();
     const nextAllowedTime = new Map<NavAction, number>();
 
-    const listeners = new Set<(event: NavActionEvent) => void>();
-    const addNavMovementListener = (listener: (event: NavActionEvent) => void) => {
+    const listeners = new Set<(event: NavEvent) => void>();
+    const addNavMovementListener = (listener: (event: NavEvent) => void) => {
         listeners.add(listener);
         return () => listeners.delete(listener);
     }
 
-    const emit = (event: NavActionEvent) => {
+    const emit = (event: NavEvent) => {
         listeners.forEach(listener => listener(event));
     }
 
@@ -49,53 +50,45 @@ export default function createNavMovement(nav: NavState, blocked: () => boolean)
         return !!target && target.active;
     }
 
-    function tryMove(originDirection: Direction, towards: number) {
-        const from = nav.position().tile;
-        const targetDirection = normalizeDirection(originDirection + towards);
-        const to = targetForDir(from, targetDirection);
+    function step(offset: number): NavEvent {
+        const { tile: from, facing } = nav.position();
+        const dir = normalizeDirection(facing + offset);
+        const to = targetForDir(from, dir);
 
-        const traversable = canTraverse(from, targetDirection, to);
-        const occupants = traversable ? nav.occupantsAt(to) : [];
-        occupants.forEach(occ => occ.onBump?.());
+        if (!canTraverse(from, dir, to)) {
+            return { type: 'blocked', from, to, reason: 'terrain' };
+        }
 
-        const success = traversable && occupants.length === 0;
-        if (success) nav.moveTo(to);
+        const occupants = nav.occupantsAt(to);
+        if (occupants.length > 0) {
+            occupants.forEach(occ => occ.onBump?.());
+            return { type: 'blocked', from, to, reason: 'occupied' };
+        }
 
-        return { type: 'move' as const, origin: from, originDirection, target: to, success };
+        nav.moveTo(to);
+        return { type: 'move', from, to };
+    }
+
+    function turn(delta: 1 | -1): NavEvent {
+        const { facing } = nav.position();
+        const next = facing + delta; // stays unwrapped so the camera yaw eases the short way
+        nav.moveTo(undefined, next);
+        return { type: 'turn', fromFacing: normalizeDirection(facing), toFacing: normalizeDirection(next) };
+    }
+
+    function resolveAction(action: NavAction): NavEvent {
+        switch (action) {
+            case NavAction.StepForward: return step(0);
+            case NavAction.StrafeLeft: return step(1);
+            case NavAction.StepBack: return step(2);
+            case NavAction.StrafeRight: return step(3);
+            case NavAction.TurnLeft: return turn(1);
+            case NavAction.TurnRight: return turn(-1);
+        }
     }
 
     function performNavAction(action: NavAction) {
-        if (blocked()) return;
-
-        const { tile: origin, facing } = nav.position();
-        const originDirection = normalizeDirection(facing);
-
-        let event: Omit<Extract<NavActionEvent, {type: 'move'}>, 'action'> | undefined;
-
-        switch (action) {
-            case NavAction.TurnLeft:
-                nav.moveTo(undefined, facing + 1);
-                emit({ type: 'turn', action, origin, originDirection, targetDirection: normalizeDirection(facing + 1) });
-                break;
-            case NavAction.TurnRight:
-                nav.moveTo(undefined, facing - 1);
-                emit({ type: 'turn', action, origin, originDirection, targetDirection: normalizeDirection(facing - 1) });
-                break;
-            case NavAction.StepForward:
-                event = tryMove(originDirection, 0);
-                break;
-            case NavAction.StrafeLeft:
-                event = tryMove(originDirection, 1);
-                break;
-            case NavAction.StepBack:
-                event = tryMove(originDirection, 2);
-                break;
-            case NavAction.StrafeRight:
-                event = tryMove(originDirection, 3);
-                break;
-        }
-
-        if (event) emit({ ...event, action });
+        if (!blocked()) emit(resolveAction(action));
     }
 
     function handleKeyDown(e: KeyboardEvent) {
@@ -132,6 +125,9 @@ export default function createNavMovement(nav: NavState, blocked: () => boolean)
     let raf: number | null = null;
 
     const loop = (now: number) => {
+        // Schedule first, so a throwing listener or onBump can't kill the loop.
+        raf = requestAnimationFrame(loop);
+
         for (const action of heldActions) {
             const allowedAt = nextAllowedTime.get(action);
             if (allowedAt === undefined) continue;
@@ -142,8 +138,6 @@ export default function createNavMovement(nav: NavState, blocked: () => boolean)
                 nextAllowedTime.set(action, now + timing.repeatInterval);
             }
         }
-
-        raf = requestAnimationFrame(loop);
     }
 
     onMount(() => {
