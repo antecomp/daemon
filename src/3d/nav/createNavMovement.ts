@@ -39,7 +39,8 @@ export default function createNavMovement(nav: NavState, blocked: () => boolean)
     }
 
     const emit = (event: NavEvent) => {
-        listeners.forEach(listener => listener(event));
+        // Copy, so listeners added during this event don't also receive it.
+        [...listeners].forEach(listener => listener(event));
     }
 
 
