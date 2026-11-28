@@ -1,6 +1,7 @@
 import { Accessor, createSignal } from "solid-js";
 import { NavCoord, NavMap } from "../tilenav/tilenav.types";
 import { createStore, type SetStoreFunction } from "solid-js/store";
+import { NavPlayerPosition, Occupant } from "./nav.types";
 
 export type NavState = {
     navmap: NavMap,
@@ -13,19 +14,6 @@ export type NavState = {
     occupy: (tile: Occupant['tile'], onBump?: Occupant['onBump']) => () => void;
     isOccupied: (tile: NavCoord) => boolean,
     occupantsAt: (tile: NavCoord) => Occupant[]
-}
-
-export type NavPlayerPosition = {
-    tile: NavCoord,
-    facing: number,
-    /** Whether to ease or jump to tile */
-    warped?: boolean
-}
-
-export type Occupant = {
-    tile: NavCoord,
-    // todo: feel free to pass state into this if needed.
-    onBump?: () => void
 }
 
 export default function createNavState(init: NavMap): NavState {

@@ -1,17 +1,8 @@
-import { SparseRecord } from "@/shared/types/misc.types";
 import { Direction, NavAction, NavActionEvent, NavCoord, NavTileMask } from "../tilenav/tilenav.types";
 import { navCoordToTuple } from "../tilenav/tilenav.utils";
 import { NavState } from "./createNavState";
 import { onCleanup, onMount } from "solid-js";
-
-const KEY_TO_ACTIONS: SparseRecord<string, NavAction[]> = {
-    w: [NavAction.StepForward],
-    s: [NavAction.StepBack],
-    a: [NavAction.StrafeLeft],
-    d: [NavAction.StrafeRight],
-    q: [NavAction.TurnLeft],
-    e: [NavAction.TurnRight]
-} as const;
+import { ACTION_TIMING, KEY_TO_ACTIONS } from "./nav.config";
 
 // Directions -> Tile Deltas
 const dirDX = [0, -1, 0, 1];
@@ -31,20 +22,6 @@ const targetForDir = (tile: NavCoord, dir: Direction): NavCoord => {
     const nz = tz + dirDZ[dir];
     return `${nx},${nz}` as NavCoord;
 };
-
-type ActionTiming = {
-    initialDelay: number
-    repeatInterval: number
-}
-
-const ACTION_TIMING = {
-    [NavAction.StepForward]: { initialDelay: 400, repeatInterval: 330 },
-    [NavAction.StepBack]: { initialDelay: 400, repeatInterval: 310 },
-    [NavAction.StrafeLeft]: { initialDelay: 400, repeatInterval: 310 },
-    [NavAction.StrafeRight]: { initialDelay: 400, repeatInterval: 310 },
-    [NavAction.TurnLeft]: { initialDelay: 500, repeatInterval: 500 },
-    [NavAction.TurnRight]: { initialDelay: 500, repeatInterval: 500 }
-} as const satisfies Record<NavAction, ActionTiming>;
 
 const normalizeDirection = (dir: number) => ((dir % 4) + 4) % 4 as Direction;
 
