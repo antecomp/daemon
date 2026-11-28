@@ -7,7 +7,6 @@ import Clouds from "@/shared/components/Clouds/Clouds";
 import world from './assets/world1.glb';
 import NM from './assets/NM.json';
 import applyRoomEnvironment from "@/3d/pipeline/applyRoomEnvironment";
-import { NavProvider } from "@/3d/nav/navContext";
 import createNav from "@/3d/nav/createNav";
 import { DGDEV } from "@/devtools/dev";
 
@@ -20,7 +19,7 @@ export default function TestB() {
     DGDEV.attach(nav.state, 'tnav');
 
     return (
-        <NavProvider nav={nav}>
+        <nav.Provider>
             <lume-scene
                 ref={sceneRef}
                 webgl
@@ -44,6 +43,6 @@ export default function TestB() {
                 />
 
             </lume-scene>
-        </NavProvider>
+        </nav.Provider>
     )
 }

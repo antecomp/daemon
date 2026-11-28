@@ -1,5 +1,5 @@
 import { createContext, ParentProps, useContext } from "solid-js";
-import { Nav } from "./createNav";
+import type { Nav } from "./createNav";
 
 const NavContext = createContext<Nav>();
 export const useNavContext = () => {
