@@ -11,10 +11,12 @@ import { NavProvider } from "@/3d/nav/navContext";
 import createNavState from "@/3d/nav/createNavState";
 import createNavCamera from "@/3d/nav/createNavCamera";
 import { DGDEV } from "@/devtools/dev";
+import createNavMovement from "@/3d/nav/createNavMovement";
 
 export default function TestB() {
     const nav = createNavState(NM as NavMap);
     const cam = createNavCamera(nav, { maxYaw: 20, maxPitch: 20 });
+    createNavMovement(nav, cam.isOverridden);
     let sceneRef!: Scene;
     useDGShader(() => sceneRef);
     applyRoomEnvironment(() => sceneRef);
