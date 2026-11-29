@@ -1,11 +1,9 @@
 import Interactable from "@/3d/components/Interactable";
-import PlayerCam from "@/3d/camera/PlayerCam";
-import { useDGShader } from "@/3d/pipeline/dgRender";
 import lerp from "@/shared/utils/lerp";
 import sleep from "@/shared/utils/sleep";
 import { addLogMessage } from "@/app/shell/hud/EventLog";
 import { useSceneMenu } from "@/app/shell/scene-menu/SceneMenuContext";
-import { GltfModel, Scene } from "lume"
+import { GltfModel } from "lume"
 import { createSignal, onMount } from "solid-js"
 
 import elevator_buttons from './models/elevator_buttons.png'
@@ -21,14 +19,20 @@ import elev_frame from './models/elevator_frame.glb';
 import door_l from './models/door_r.glb';
 import door_r from './models/door_l.glb';
 import { InteractionCB } from "@/core/interaction/interactable.types";
+import DGScene from "@/3d/components/DGScene";
+import createCamera from "@/3d/cam/createCamera";
 
 
 export default function Elevator() {
-    let sceneRef!: Scene
     let elevBodyRef!: GltfModel
     let doorLRef!: GltfModel
     let doorRRef!: GltfModel
-    useDGShader(() => sceneRef)
+
+    const cam = createCamera({
+        pos: [60, -15, 0],
+        yaw: 90,
+        sway: { maxPitch: 10, maxYaw: 10 }
+    })
 
     onMount(() => {
         elevBodyRef && applyShadows(elevBodyRef, true, false);
@@ -67,15 +71,12 @@ export default function Elevator() {
     }
 
     return (
-        <lume-scene
-            webgl
-            ref={sceneRef}
-            id='SCENE'
-            shadow-mode="pcfsoft"
-            perspective="800"
-            shadowmap-type="pcfsoft"
+        <DGScene
+            shadow-mode='pcfsoft'
+            shadowmap-type='pcfsoft'
         >
-            <PlayerCam sceneRef={sceneRef} basePos={[60, -15, 0]} baseOri={{yaw: 90, pitch: 0}} maxPitch={10} maxYaw={20}/>
+            <cam.Camera />
+
             <lume-gltf-model
                 ref={elevBodyRef}
                 src={elev_frame}
@@ -146,7 +147,6 @@ export default function Elevator() {
                     has="basic-material"
                 />
             </Interactable>
-
-        </lume-scene>
+        </DGScene>
     )
 }
