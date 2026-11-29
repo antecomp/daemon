@@ -43,7 +43,7 @@ export default function Liminality() {
         >
             <lume-ambient-light intensity={0.0} />
 
-            <cam.Camera />
+            <cam.Body />
 
             <lume-obj-model
                 id="base"

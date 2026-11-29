@@ -191,7 +191,7 @@ export default function createCamera(
         currentStack: () => [...stack],
         isOverridden: () => stack.length > 1,
 
-        Camera: () => {
+        Body: () => {
             // Hoist if/when needed.
             let camRef!: PerspectiveCamera;
             let bodyRef!: Element3D;

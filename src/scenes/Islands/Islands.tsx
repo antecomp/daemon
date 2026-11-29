@@ -70,7 +70,7 @@ export default function Islands() {
     <nav.Provider>
       <NavCompass />
       <DGScene>
-        <nav.camera.Camera />
+        <nav.camera.Body />
 
         <lume-ambient-light intensity="6.5" />
         <lume-gltf-model

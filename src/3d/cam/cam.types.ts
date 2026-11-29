@@ -41,5 +41,5 @@ export type CameraController = {
     override(update: CamUpdate): CameraOverride;
     isOverridden: () => boolean,
     currentStack: () => Layer[],
-    Camera: Component;
+    Body: Component;
 };

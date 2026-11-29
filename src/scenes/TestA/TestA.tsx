@@ -31,7 +31,7 @@ export default function TestA() {
                 shadow-mode='basic'
                 physically-correct-lights
             >
-                <nav.camera.Camera />
+                <nav.camera.Body />
 
                 <lume-gltf-model
                     align-point="0.5 0.5"

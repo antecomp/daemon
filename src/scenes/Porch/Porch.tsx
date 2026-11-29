@@ -63,7 +63,7 @@ export default function Porch() {
     return (
         <DGScene>
 
-            <c.Camera />
+            <c.Body />
 
             <lume-ambient-light intensity={4} />
 

@@ -54,7 +54,7 @@ export default function Doors() {
     return (
         <DGScene>
 
-            <cam.Camera />
+            <cam.Body />
 
             <Interactable onClick={doorClickHandler} showHoverBorder>
                 <lume-plane

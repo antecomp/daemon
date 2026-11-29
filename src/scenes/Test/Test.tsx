@@ -41,7 +41,7 @@ export default function Test() {
             <NavCompass />
             <DGScene shaderMode='normal'>
 
-                <nav.camera.Camera />
+                <nav.camera.Body />
 
                 <lume-ambient-light intensity={4} />
 

@@ -62,7 +62,7 @@ export default function BarScene() {
             </CornerRect>
             <DGScene>
 
-                <cam.Camera />
+                <cam.Body />
 
                 <lume-ambient-light intensity={0.5} />
                 <lume-point-light position="-500 -180" intensity={1250} cast-shadow="true" />

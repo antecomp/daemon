@@ -75,7 +75,7 @@ export default function Elevator() {
             shadow-mode='pcfsoft'
             shadowmap-type='pcfsoft'
         >
-            <cam.Camera />
+            <cam.Body />
 
             <lume-gltf-model
                 ref={elevBodyRef}

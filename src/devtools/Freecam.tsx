@@ -175,7 +175,7 @@ export default function Freecam(props: { init?: CamUpdate }) {
     return (
         <>
             <lume-element3d ref={anchorRef} />
-            <cam.Camera />
+            <cam.Body />
         </>
     )
 }

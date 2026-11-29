@@ -186,7 +186,7 @@ export default function Demo() {
             <NavCompass />
             <DGScene roomEnvironment>
 
-                <nav.camera.Camera />
+                <nav.camera.Body />
 
                 <lume-gltf-model
                     align-point="0.5 0.5"

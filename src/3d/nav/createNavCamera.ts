@@ -37,7 +37,7 @@ export default function createNavCamera(
     });
 
     return {
-        Camera: cam.Camera,
+        Body: cam.Body,
         override: cam.override,
         isOverridden: cam.isOverridden,
         currentStack: cam.currentStack

@@ -85,7 +85,7 @@ export default function TheGem() {
                 align-point="0.5 0.5"
             />
 
-            <cam.Camera />
+            <cam.Body />
 
             <Show when={!hasManDeparted()}>
                 <Billboard
