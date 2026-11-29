@@ -6,7 +6,7 @@ import { createSignal } from 'solid-js';
 import { CamUpdate, Layer, Outcome, Pose, Sway, TransitionMode, Winding, type CameraController } from "./cam.types";
 import nearestAngle from "@/shared/utils/nearestAngle";
 import { Vector2 } from "three";
-import trackMouse from "./trackMouse";
+import trackMouse from "@/shared/utils/trackMouse";
 import { sceneLock } from "@/app/shell/locks/UILockManager";
 import createRaycaster from "./createRaycaster";
 
