@@ -16,7 +16,7 @@ export type Nav = {
 
 export default function createNav(
     map: NavMap,
-    sway: SwayLimits,
+    sway: SwayLimits = {maxYaw: 20, maxPitch: 30},
     /** How far away objects can be hovered and clicked. */
     interactionDistance: number = map.config.tileSize * 2
 ) {
