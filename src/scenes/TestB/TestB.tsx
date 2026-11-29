@@ -18,6 +18,7 @@ import Billboard from "@/3d/components/Billboard";
 import AtTile from "@/3d/nav/AtTile";
 import attachToConsole from "@/devtools/attachToConsole";
 import { playSound } from "@/core/audio/audio";
+import NavCompass from "@/3d/nav/NavCompass";
 
 export default function TestB() {
     const nav = createNav(NM as NavMap, { maxYaw: 20, maxPitch: 20 });
@@ -32,6 +33,7 @@ export default function TestB() {
 
     return (
         <nav.Provider>
+            <NavCompass/>
             <lume-scene
                 ref={sceneRef}
                 webgl
