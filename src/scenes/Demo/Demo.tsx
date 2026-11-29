@@ -1,40 +1,41 @@
 import world from './assets/dgdemo.glb';
 import devon from './assets/devon.glb';
-
+import relic from './assets/relic.glb';
 import NM from './assets/NO_ACCESS_NM.json?navmap';
 import FULL_NM from './assets/NM.json?navmap';
-
+import dithon_dialogue from './data/dithon.bny';
 import door_l from '@/scenes/Doors/assets/door_l.png';
-import door_r from '@/scenes/Doors/assets/door_r.png'
+import door_r from '@/scenes/Doors/assets/door_r.png';
 import controls_dia from '@/assets/misc/controls dia.png';
 
-import relic from './assets/relic.glb';
-
-import { Motor, Plane, Scene } from "lume";
-import applyRoomEnvironment from '@/3d/pipeline/applyRoomEnvironment';
-import { useDGShader } from '@/3d/pipeline/dgRender';
-import createTileNavigator from '@/3d/tilenav/createTileNavigator';
-import NavCompass from '@/3d/tilenav/NavCompass';
-import PlayerCam from '@/3d/camera/PlayerCam';
-import AtTile from '@/3d/tilenav/AtTile';
-import Interactable from '@/3d/components/Interactable';
+import { Motor, Plane } from 'lume';
 import { createEffect, createReaction, createSignal, JSX, onMount, Show, untrack } from 'solid-js';
+
+import NavCompass from '@/3d/nav/NavCompass';
+import AtTile from '@/3d/nav/AtTile';
+import Interactable from '@/3d/components/Interactable';
+import DGScene from '@/3d/components/DGScene';
+import { navCoordToTuple } from '@/3d/tilenav/tilenav.utils';
+
 import createPopup from '@/app/shell/popup/Popup';
-import lerp from '@/shared/utils/lerp';
-import { InteractionCB } from '@/core/interaction/interactable.types';
 import { useSceneMenu } from '@/app/shell/scene-menu/SceneMenuContext';
 import { addLogMessage } from '@/app/shell/hud/EventLog';
-import sleep from '@/shared/utils/sleep';
-import { DGDEV } from '@/devtools/dev';
-import { listenForRelicDecrypt } from '@/data/items/ITEM_RELIC';
+
 import Inventory from '@/core/inventory/inventory';
-import { navCoordToTuple } from '@/3d/tilenav/tilenav.utils';
-import { createDialogueWithCamOvr } from '@/3d/camera/dialogueCamera';
-import { createBattleYieldHandler } from '@/features/battle/createBattleYieldHandler';
-import showBattleTutorial from '@/features/battle/tutorial/BattleTutorial';
+import { InteractionCB } from '@/core/interaction/interactable.types';
+
+import { listenForRelicDecrypt } from '@/data/items/ITEM_RELIC';
 import { OPPONENT_CROW } from '@/data/battles/crow';
 
-import dithon_dialogue from './data/dithon.bny';
+import { DGDEV } from '@/devtools/dev';
+
+import { createBattleYieldHandler } from '@/features/battle/createBattleYieldHandler';
+import showBattleTutorial from '@/features/battle/tutorial/BattleTutorial';
+
+import lerp from '@/shared/utils/lerp';
+import sleep from '@/shared/utils/sleep';
+import createNav from '@/3d/nav/createNav';
+import createDialogueWithCamOverride from '@/3d/cam/dialogueCam';
 
 const DEMO_POPUP_STYLE: JSX.HTMLAttributes<HTMLParagraphElement>['style'] = {
     padding: '10px',
@@ -54,12 +55,9 @@ const tutPopup = (content: JSX.Element) => {
 }
 
 export default function Demo() {
-    let sceneRef!: Scene;
 
-    applyRoomEnvironment(() => sceneRef);
-    useDGShader(() => sceneRef);
 
-    const { cameraControlSignals, navController, navListen, cameraController, NavContextProvider } = createTileNavigator(NM);
+    const nav = createNav(NM, undefined, 30);
     const { spawnMenu } = useSceneMenu();
 
     const [areDoorsOpen, setDoorsOpen] = createSignal(false);
@@ -116,7 +114,7 @@ export default function Demo() {
     const [isFightRevealed, setRevealFight] = createSignal(false);
     // Reaction will only run once.
     createReaction(() => {
-        navController.setNavMap(FULL_NM);
+        nav.state.setNm(FULL_NM);
     })(() => isFightRevealed())
 
     DGDEV.attach(setRevealFight, "SRF");
@@ -147,11 +145,11 @@ export default function Demo() {
     const [hasPickedUpRelic, setHasPickedUpRelic] = createSignal(false);
 
     let hasCrossedItemTrigger = false;
-    navListen(e => {
-        if (e.type !== 'move' || !e.success) return;
+    nav.movement.addNavMovementListener(e => {
+        if (e.type !== 'move') return;
         if (hasCrossedItemTrigger) return;
 
-        const [x, z] = navCoordToTuple(e.target);
+        const [x, z] = navCoordToTuple(e.to);
         if (x == 2 && 24 < z && z < 29) {
             hasCrossedItemTrigger = true;
             createPopup(tutPopup("There is a strange relic on the table there. You can pick it up by interacting with it."))
@@ -165,20 +163,17 @@ export default function Demo() {
     }
 
     function dithonChatSequence() {
-        const OVR = {
-            pos: [69, -51, 420] as [number, number, number],
-            ori: { yaw: 157, pitch: 4 },
-            anim: false
-        }
-        createDialogueWithCamOvr(cameraController, OVR, dithon_dialogue, {
-            fadeTransition: true,
+        createDialogueWithCamOverride(nav.camera, dithon_dialogue, {
+            pos: [69, -51, 420],
+            yaw: 157, pitch: 4
+        }, {
             yieldHandlers: {
                 battle: createBattleYieldHandler(OPPONENT_CROW, {
                     onStart: value => value === 'with_tutorial' ? showBattleTutorial : undefined,
                     advance: true
                 })
             }
-        }).start();
+        }).start('fade');
     }
 
     DGDEV.attach(() => {
@@ -187,20 +182,11 @@ export default function Demo() {
     }, "INSANITY")
 
     return (
-        <NavContextProvider>
+        <nav.Provider>
             <NavCompass />
-            <lume-scene
-                ref={sceneRef}
-                webgl
-                shadow-mode="basic"
-                id='SCENE'
-                physically-correct-lights
-                perspective="800"
-            >
+            <DGScene roomEnvironment>
 
-                <PlayerCam {...cameraControlSignals()} sceneRef={sceneRef} interactionDistance={30} />
-
-                {/* <Freecam sceneRef={sceneRef}/> */}
+                <nav.camera.Camera />
 
                 <lume-gltf-model
                     align-point="0.5 0.5"
@@ -328,7 +314,7 @@ export default function Demo() {
                     has="basic-material"
                 />
 
-            </lume-scene>
-        </NavContextProvider>
+            </DGScene>
+        </nav.Provider>
     )
 }

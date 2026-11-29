@@ -5,7 +5,9 @@ You see, this game is called daemon garden because it has DAEMONS in it.
 And you will have to fight plenty of them! {
     ?: Daemons? (Show Tutorial) \ What are daemons?
         Daemons are the spirits that populate this realm. Some friendly, many not.
-        By the sound of it, you won't know how to fight them either. I'll make sure to throw a tutorial in for you.
+        By the sound of it, you won't know how to fight them either. I'll make sure to throw a tutorial in for you. {
+            ?:^ (FIGHT)
+        }
         :YIELD battle:with_tutorial
         # battle sets outcome...
         [branch]
@@ -20,7 +22,9 @@ And you will have to fight plenty of them! {
         [/branch]
 
     ?: Go ahead \ Go ahead, I've already forsaken plenty of daemons.
-        Impressive! I won't waste your time then.
+        Impressive! I won't waste your time then. {
+            ?:^ (FIGHT)
+        }
         :YIELD battle
         # battle sets outcome
         [branch]
