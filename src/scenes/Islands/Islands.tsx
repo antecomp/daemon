@@ -4,10 +4,9 @@ import { Show } from 'solid-js';
 import { createStore } from "solid-js/store";
 
 import createTileNavigator from "@/3d/tilenav/createTileNavigator";
-import NM from './assets/NEONM.json'
+import NM from './assets/NEONM.json?navmap'
 import PlayerCam from "@/3d/camera/PlayerCam";
 import NavCompass from "@/3d/tilenav/NavCompass";
-import { NavMap } from "@/3d/tilenav/tilenav.types";
 
 import Billboard from "@/3d/components/Billboard";
 import Clouds from "@/shared/components/Clouds/Clouds";
@@ -37,7 +36,7 @@ export default function Islands() {
   useDGShader(() => sceneRef, 'quantized');
   // applyRoomEnvironment(() => sceneRef)
 
-  const { cameraControlSignals, NavContextProvider, navController } = createTileNavigator(NM as NavMap);
+  const { cameraControlSignals, NavContextProvider, navController } = createTileNavigator(NM);
 
   const [completedBattles, setCompletedBattles] = createStore({
     crow: false,

@@ -2,7 +2,7 @@ import PlayerCam from "@/3d/camera/PlayerCam";
 import { useDGShader } from "@/3d/pipeline/dgRender";
 import createTileNavigator from "@/3d/tilenav/createTileNavigator";
 import { Scene } from "lume";
-import { NavCoord, NavMap } from "@/3d/tilenav/tilenav.types";
+import { NavCoord } from "@/3d/tilenav/tilenav.types";
 
 import friend_texture from '@/assets/artwork/characters/friend.png';
 import Billboard from "@/3d/components/Billboard";
@@ -18,13 +18,13 @@ import { OPPONENT_BNUY } from "@/data/battles/bnuy";
 import {createSignal} from 'solid-js';
 
 import world from './assets/world1.glb';
-import NM from './assets/NM.json';
+import NM from './assets/NM.json?navmap';
 import AtTile from "@/3d/tilenav/AtTile";
 import attachToConsole from "@/devtools/attachToConsole";
 import applyRoomEnvironment from "@/3d/pipeline/applyRoomEnvironment";
 
 export default function TestA() {
-    const { cameraControlSignals, NavContextProvider } = createTileNavigator(NM as NavMap);
+    const { cameraControlSignals, NavContextProvider } = createTileNavigator(NM);
     let sceneRef!: Scene;
     useDGShader(() => sceneRef);
     applyRoomEnvironment(() => sceneRef);

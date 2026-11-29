@@ -10,9 +10,8 @@ import world from './assets/bridge_a_bake.glb';
 import river from './assets/river.glb'
 import island_surface from './assets/island_surface.glb'
 
-import NM from './assets/NEONM.json';
+import NM from './assets/NEONM.json?navmap';
 import createTileNavigator from '@/3d/tilenav/createTileNavigator';
-import { NavMap } from '@/3d/tilenav/tilenav.types';
 import NavCompass from '@/3d/tilenav/NavCompass';
 import { ShaderMaterial } from "three";
 import river_shader from './assets/river.glsl';
@@ -88,7 +87,7 @@ export default function Bridge() {
 
     createMusicTrack({ src: windsfx });
 
-    const { cameraControlSignals, navController, navListen, NavContextProvider } = createTileNavigator(NM as NavMap);
+    const { cameraControlSignals, navController, navListen, NavContextProvider } = createTileNavigator(NM);
 
     navListen(e => e.type == 'move' && e.target == '13,4' && !e.success && addLogMessage('No turning back now.'));
 

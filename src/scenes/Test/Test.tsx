@@ -1,8 +1,7 @@
 import world from './assets/world.glb';
-import NM from './assets/NEONM.json';
+import NM from './assets/NEONM.json?navmap';
 import PlayerCam from '@/3d/camera/PlayerCam';
 import createTileNavigator from '@/3d/tilenav/createTileNavigator';
-import { NavMap } from '@/3d/tilenav/tilenav.types';
 import { Scene } from 'lume';
 import girl_sprite from './assets/yeah.png';
 import { useDGShader } from '@/3d/pipeline/dgRender';
@@ -26,7 +25,7 @@ import { DGDEV } from '@/devtools/dev';
 
 export default function Test() {
 
-    const { cameraControlSignals, cameraController, navController, navListen, NavContextProvider } = createTileNavigator(NM as NavMap);
+    const { cameraControlSignals, cameraController, navController, navListen, NavContextProvider } = createTileNavigator(NM);
     let sceneRef!: Scene;
     useDGShader(() => sceneRef, 'normal');
 
@@ -122,7 +121,7 @@ export default function Test() {
                     ]}
                 />
 
-                {/* <NavTilePreviewer NM={NM as NavMap}/> */}
+                {/* <NavTilePreviewer NM={NM}/> */}
             </lume-scene>
         </NavContextProvider>
     )

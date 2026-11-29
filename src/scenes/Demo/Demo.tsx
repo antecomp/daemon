@@ -1,8 +1,8 @@
 import world from './assets/dgdemo.glb';
 import devon from './assets/devon.glb';
 
-import NM from './assets/NO_ACCESS_NM.json';
-import FULL_NM from './assets/NM.json';
+import NM from './assets/NO_ACCESS_NM.json?navmap';
+import FULL_NM from './assets/NM.json?navmap';
 
 import door_l from '@/scenes/Doors/assets/door_l.png';
 import door_r from '@/scenes/Doors/assets/door_r.png'
@@ -14,7 +14,6 @@ import { Motor, Plane, Scene } from "lume";
 import applyRoomEnvironment from '@/3d/pipeline/applyRoomEnvironment';
 import { useDGShader } from '@/3d/pipeline/dgRender';
 import createTileNavigator from '@/3d/tilenav/createTileNavigator';
-import { NavMap } from '@/3d/tilenav/tilenav.types';
 import NavCompass from '@/3d/tilenav/NavCompass';
 import PlayerCam from '@/3d/camera/PlayerCam';
 import AtTile from '@/3d/tilenav/AtTile';
@@ -60,7 +59,7 @@ export default function Demo() {
     applyRoomEnvironment(() => sceneRef);
     useDGShader(() => sceneRef);
 
-    const { cameraControlSignals, navController, navListen, cameraController, NavContextProvider } = createTileNavigator(NM as NavMap);
+    const { cameraControlSignals, navController, navListen, cameraController, NavContextProvider } = createTileNavigator(NM);
     const { spawnMenu } = useSceneMenu();
 
     const [areDoorsOpen, setDoorsOpen] = createSignal(false);
@@ -117,7 +116,7 @@ export default function Demo() {
     const [isFightRevealed, setRevealFight] = createSignal(false);
     // Reaction will only run once.
     createReaction(() => {
-        navController.setNavMap(FULL_NM as NavMap);
+        navController.setNavMap(FULL_NM);
     })(() => isFightRevealed())
 
     DGDEV.attach(setRevealFight, "SRF");

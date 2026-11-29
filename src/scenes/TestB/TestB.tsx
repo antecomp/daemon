@@ -1,11 +1,11 @@
 import DGScene from "@/3d/components/DGScene";
 import { createSignal } from 'solid-js'
-import { NavCoord, NavMap } from "@/3d/tilenav/tilenav.types";
+import { NavCoord } from "@/3d/tilenav/tilenav.types";
 
 import Clouds from "@/shared/components/Clouds/Clouds";
 
 import world from './assets/world1.glb';
-import NM from './assets/NM.json';
+import NM from './assets/NM.json?navmap';
 import createNav from "@/3d/nav/createNav";
 import { DGDEV } from "@/devtools/dev";
 
@@ -19,7 +19,7 @@ import { playSound } from "@/core/audio/audio";
 import NavCompass from "@/3d/nav/NavCompass";
 
 export default function TestB() {
-    const nav = createNav(NM as NavMap, { maxYaw: 20, maxPitch: 20 });
+    const nav = createNav(NM, { maxYaw: 20, maxPitch: 20 });
 
     DGDEV.attach(nav.state, 'tnav');
 
