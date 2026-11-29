@@ -1,79 +1,47 @@
 import world from './assets/world.glb';
 import NM from './assets/NEONM.json?navmap';
-import PlayerCam from '@/3d/camera/PlayerCam';
-import createTileNavigator from '@/3d/tilenav/createTileNavigator';
-import { Scene } from 'lume';
 import girl_sprite from './assets/yeah.png';
-import { useDGShader } from '@/3d/pipeline/dgRender';
 import Billboard from '@/3d/components/Billboard';
 import { addLogMessage } from '@/app/shell/hud/EventLog';
-import { createDialogueWithCamOvr } from '@/3d/camera/dialogueCamera';
 import { playSoundOnce } from '@/shared/utils/playSound';
 
 import yeah_sound from './assets/yeah.ogg'
 import bonk_sound from '@/assets/sfx/misc/bonk.mp3';
-import NavCompass from '@/3d/tilenav/NavCompass';
-import { CameraSettings } from '@/3d/camera/camera.types';
-//import attachToConsole from '@/devtools/attachToConsole';
-import { navCoordToTuple } from '@/3d/tilenav/tilenav.utils';
+import NavCompass from '@/3d/nav/NavCompass';
 
 import viya_texture from "@/assets/artwork/characters/viya.png"
 import viya_dialogue from './data/viya.bny';
 import neko_dialogue from './data/strange.bny';
 
 import { DGDEV } from '@/devtools/dev';
+import DGScene from '@/3d/components/DGScene';
+import createNav from '@/3d/nav/createNav';
+import createDialogueWithCamOverride from '@/3d/cam/dialogueCam';
 
 export default function Test() {
+    const nav = createNav(NM);
 
-    const { cameraControlSignals, cameraController, navController, navListen, NavContextProvider } = createTileNavigator(NM);
-    let sceneRef!: Scene;
-    useDGShader(() => sceneRef, 'normal');
+    const necoDia = createDialogueWithCamOverride(nav.camera, neko_dialogue, {
+        pos: [-497, -50, -39],
+        yaw: 216,
+        pitch: 0
+    });
 
-    const necoCam: CameraSettings = {
-        "pos": [
-            -497,
-            -50,
-            -39
-        ],
-        "ori": {
-            "yaw": 216,
-            "pitch": 0
-        },
-        //'anim': false
-    };
-    const necoDia = createDialogueWithCamOvr(cameraController, necoCam, neko_dialogue);
-
-    const viyaCam: CameraSettings = {
+    const viyaDialogue = createDialogueWithCamOverride(nav.camera, viya_dialogue, {
         pos: [470, -56, -8],
-        ori: { yaw: 90, pitch: 0 },
-        anim: false,
-    }
-    const viyaDialogue = createDialogueWithCamOvr(cameraController, viyaCam, viya_dialogue, {fadeTransition: true});
+        yaw: 90, pitch: 0,
+    });
 
-    DGDEV.attach(viyaCam, 'OVR');
+    nav.movement.addNavMovementListener((e => DGDEV.log(e)));
 
-    navListen((e => DGDEV.log(e)));
-
-    navListen(e => (e.type == 'move' && !e.success) && playSoundOnce(bonk_sound))
+    nav.movement.addNavMovementListener(e => (e.type == 'blocked' && e.reason == 'terrain') && playSoundOnce(bonk_sound))
 
     return (
-        <NavContextProvider>
-            <NavCompass/>
-            <lume-scene
-                ref={sceneRef}
-                webgl
-                shadow-mode="basic"
-                id='SCENE'
-                physically-correct-lights
-                perspective="800"
-            >
+        <nav.Provider>
+            <NavCompass />
+            <DGScene shaderMode='normal'>
 
-                <PlayerCam
-                    sceneRef={sceneRef}
-                    {...cameraControlSignals()}
-                    interactionDistance={120}
-                />
-                {/* <Freecam sceneRef={sceneRef} initialPos={[-45, -81, -98]} initialOri={{yaw:-253, pitch:0}}/> */}
+                <nav.camera.Camera />
 
                 <lume-ambient-light intensity={4} />
 
@@ -90,17 +58,9 @@ export default function Test() {
                     interactions={
                         [
                             () => playSoundOnce(yeah_sound),
-                            //() => addLogMessage('she has nothing to say'),
                             () => {
-                                if (navCoordToTuple(navController.state().tile)[1] === 8) {
-                                    necoCam.pos = [-482, -55, 46];
-                                    necoCam.ori = { "yaw": -54, "pitch": 0 }
-                                } else {
-                                    {
-                                        necoCam.pos = [-497, -50, -39];
-                                        necoCam.ori = { "yaw": 216, "pitch": 0 }
-                                    }
-                                }
+                                // todo: what's a clean way to change override position 
+                                // based on where we're looking at her from?
                                 necoDia.start();
                             },
                             () => addLogMessage('You don\'t know why, but her presence fills you with rage', 'red')
@@ -115,14 +75,13 @@ export default function Test() {
                     interactions={[
                         () => addLogMessage(`She doesn't take too kindly to your prodding.`, 'red'),
                         () => {
-                            viyaDialogue.start();
+                            viyaDialogue.start('fade');
                         },
                         () => addLogMessage(`She is smoking a cigarette.`)
                     ]}
                 />
 
-                {/* <NavTilePreviewer NM={NM}/> */}
-            </lume-scene>
-        </NavContextProvider>
+            </DGScene>
+        </nav.Provider>
     )
 }
