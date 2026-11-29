@@ -8,6 +8,7 @@ export function navCoordToTuple(pos: NavCoord): [number, number] {
     return [Number(pos.slice(0, comma)), Number(pos.slice(comma + 1))];
 }
 
+/** Convert tuple [x,z] to NavCoord "x,z" */
 export function tupleToNavCoord(tuple: [number, number]): NavCoord {
     return `${tuple[0]},${tuple[1]}`;
 }
