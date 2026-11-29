@@ -6,7 +6,7 @@ import island2 from "./models/island_2.fbx?url"
 import island3 from "./models/island_3.fbx?url"
 import island4 from "./models/island_4.fbx?url"
 import player_ref from '@/assets/3d/models/player_ref.fbx'
-import Freecam from "@/3d/camera/Freecam";
+import Freecam from "@/devtools/Freecam";
 
 export default function Crumbling() {
     let sceneRef: Scene | undefined;
@@ -39,9 +39,7 @@ export default function Crumbling() {
                 mount-point="0.5 0.5"
             />
 
-            <Freecam
-                sceneRef={sceneRef!}
-            />
+            <Freecam />
 
             <lume-fbx-model src={island1}
                 align-point="0.5 0.5"

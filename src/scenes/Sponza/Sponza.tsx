@@ -3,7 +3,7 @@ import { Scene } from "lume";
 import {onMount} from "solid-js";
 // import PlayerCam from "@/components/lume/playerCam/PlayerCam";
 import applyDGShader from "@/3d/pipeline/dgRender";
-import Freecam from "@/3d/camera/Freecam";
+import Freecam from "@/devtools/Freecam";
 
 export default function Sponza() {
     let sceneRef: Scene | undefined;
@@ -27,7 +27,7 @@ export default function Sponza() {
         >
 
         {/* <PlayerCam basePos={[-5, -52, 4]} baseOri={{pitch: 0, yaw: 73}} sceneRef={sceneRef!} maxPitch={25} maxYaw={25}/> */}
-        <Freecam sceneRef={sceneRef!}/>
+        <Freecam />
 
             <lume-ambient-light intensity={8} />
 

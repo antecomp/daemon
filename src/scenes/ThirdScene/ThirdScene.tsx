@@ -4,7 +4,7 @@ import thingy from './models/thingy.gltf?url'
 import { onMount, Scene } from "lume";
 import player_ref from '@/assets/3d/models/player_ref.fbx?url'
 import applyDGShader from "@/3d/pipeline/dgRender";
-import Freecam from '@/3d/camera/Freecam';
+import Freecam from '@/devtools/Freecam';
 
 export default function ThirdScene() {
     let sceneRef: Scene | undefined;
@@ -20,7 +20,7 @@ export default function ThirdScene() {
     return (
         <lume-scene webgl ref={sceneRef} perspective={800}>
             <lume-ambient-light intensity={10} />
-            <Freecam sceneRef={sceneRef!}/>
+            <Freecam />
             {/* <HeadCam
                 position="231 -232 -169"
                 baseOrientation={{yaw: -230, pitch: 20}}
