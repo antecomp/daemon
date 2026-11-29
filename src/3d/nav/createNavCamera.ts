@@ -21,8 +21,12 @@ function cameraPositionForTile(tile: NavCoord, nm: NavMap): XYZ {
     ]
 }
 
-export default function createNavCamera(nav: NavState, sway: SwayLimits): Omit<CameraController, 'goto'> {
-    const cam = createCamera({sway});
+export default function createNavCamera(
+    nav: NavState,
+    sway: SwayLimits,
+    interactionDistance?: number
+): Omit<CameraController, 'goto'> {
+    const cam = createCamera({sway}, interactionDistance);
 
     createEffect(() => {
         const { tile, facing, warped } = nav.position();
