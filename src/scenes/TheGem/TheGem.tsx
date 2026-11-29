@@ -1,7 +1,6 @@
-import { Scene } from "lume";
 import { createSignal, Show } from 'solid-js';
 import Interactable from "@/3d/components/Interactable";
-import { useDGShader } from "@/3d/pipeline/dgRender";
+import DGScene from "@/3d/components/DGScene";
 import Billboard from "@/3d/components/Billboard";
 import { SceneFadeManager } from "@/app/shell/scene-fade-overlay/SceneFade";
 import { addLogMessage } from "@/app/shell/hud/EventLog";
@@ -19,10 +18,6 @@ import createCamera from "@/3d/cam/createCamera";
 import createDialogueWithCamOverride from "@/3d/cam/dialogueCam";
 
 export default function TheGem() {
-    let sceneRef!: Scene;
-
-    useDGShader(() => sceneRef);
-
     const { spawnMenu } = useSceneMenu();
 
     const cam = createCamera({
@@ -62,13 +57,8 @@ export default function TheGem() {
     )
 
     return (
-        <lume-scene
-            webgl
-            ref={sceneRef}
-            id='SCENE'
-            shadow-mode="pcf"
-            perspective="800"
-            shadowmap-type="pcfsoft"
+        <DGScene
+            shadow-mode="pcfsoft"
         >
 
             <lume-sphere
@@ -143,6 +133,6 @@ export default function TheGem() {
                     />
                 </Interactable>
             </Show>
-        </lume-scene>
+        </DGScene>
     )
 }

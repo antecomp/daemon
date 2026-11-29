@@ -2,11 +2,11 @@ import baseobj from './models/base.obj'
 import basemtl from './models/base.mtl'
 import dmnobj from './models/diamond.obj'
 import dmnmtl from './models/diamond.mtl'
-import { ObjModel, Scene } from "lume";
+import { ObjModel } from "lume";
 import { onMount } from "solid-js";
 import applyShadows from '@/3d/pipeline/applyShadows';
 import Interactable from '@/3d/components/Interactable';
-import applyDGShader from '@/3d/pipeline/dgRender';
+import DGScene from "@/3d/components/DGScene";
 import sleep from '@/shared/utils/sleep';
 import { useSceneMenu } from '@/app/shell/scene-menu/SceneMenuContext';
 import { createMusicTrack } from '@/core/audio/createMusicTrack';
@@ -14,7 +14,6 @@ import createCamera from '@/3d/cam/createCamera';
 import NavGraph from '@/3d/components/navigation/NavGraph';
 
 export default function Liminality() {
-    let sceneRef: Scene | undefined;
     let baseRef: ObjModel | undefined;
     let dmnRef: ObjModel | undefined;
 
@@ -30,8 +29,6 @@ export default function Liminality() {
 
     onMount(() => {
         requestAnimationFrame(() => {
-            // sceneRef && applyShader(sceneRef, 0);
-            sceneRef && applyDGShader(sceneRef);
             baseRef && applyShadows(baseRef);
             dmnRef && applyShadows(dmnRef);
         });
@@ -40,15 +37,9 @@ export default function Liminality() {
     createMusicTrack({ src: "PWL/loop_a.wav" })
 
     return (
-        <lume-scene
-            webgl
-            ref={sceneRef}
-            id='SCENE'
-            shadow-mode="pcf"
-            perspective="800"
+        <DGScene
             physically-correct-lights
             fog-mode="linear" fog-color="#000000" fog-near="500" fog-far="900"
-            shadowmap-type="pcf"
         >
             <lume-ambient-light intensity={0.0} />
 
@@ -182,7 +173,7 @@ export default function Liminality() {
                 color="white"
                 cast-shadow="true"
             />
-        </lume-scene>
+        </DGScene>
     )
 
 }

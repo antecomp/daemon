@@ -1,7 +1,6 @@
 import Interactable from "@/3d/components/Interactable";
-import applyDGShader from "@/3d/pipeline/dgRender";
-import { Scene } from "lume";
-import { createSignal, onMount } from "solid-js"
+import DGScene from "@/3d/components/DGScene";
+import { createSignal } from "solid-js"
 
 import door_l from "./assets/door_l.png"
 import door_r from "./assets/door_r.png"
@@ -17,7 +16,6 @@ import { DGDEV } from "@/devtools/dev";
 import createCamera from "@/3d/cam/createCamera";
 
 export default function Doors() {
-    let sceneRef!: Scene;
     let doorsOpenedBefore = false;
 
     const cam = createCamera({
@@ -28,10 +26,6 @@ export default function Doors() {
     })
 
     const { spawnMenu } = useSceneMenu();
-
-    onMount(() => {
-        requestAnimationFrame(() => applyDGShader(sceneRef))
-    })
 
     const [isDoorOpen, setDoorOpen] = createSignal(false);
 
@@ -58,10 +52,7 @@ export default function Doors() {
     }
 
     return (
-        <lume-scene
-            webgl
-            ref={sceneRef}
-        >
+        <DGScene>
 
             <cam.Camera />
 
@@ -107,6 +98,6 @@ export default function Doors() {
                 scale={70}
                 position="-50 0 -100"
             />
-        </lume-scene>
+        </DGScene>
     )
 }

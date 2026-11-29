@@ -1,9 +1,9 @@
-import { ObjModel, Scene } from "lume";
+import { ObjModel } from "lume";
 import { onMount, createSignal, Show, } from "solid-js"
 import { addLogMessage } from "@/app/shell/hud/EventLog";
 import applyShadows from "@/3d/pipeline/applyShadows";
 import Billboard from "@/3d/components/Billboard";
-import { useDGShader } from '@/3d/pipeline/dgRender';
+import DGScene from "@/3d/components/DGScene";
 import { createMusicTrack } from '@/core/audio/createMusicTrack';
 import { MusicManager } from '@/core/audio/musicManager';
 import red from '@/assets/placeholders/red.png';
@@ -26,9 +26,6 @@ import createCamera from "@/3d/cam/createCamera";
 import createDialogueWithCamOverride from "@/3d/cam/dialogueCam";
 
 export default function Porch() {
-    let sceneRef!: Scene;
-    useDGShader(() => sceneRef);
-
     const [showRabbit, setShowRabbit] = createSignal(true);
 
     const [viyaTex, setViyaTex] = createSignal(viyaTexture);
@@ -64,14 +61,7 @@ export default function Porch() {
     );
 
     return (
-        <lume-scene
-            webgl
-            ref={sceneRef}
-            id='SCENE'
-            shadow-mode="pcf"
-            perspective="800"
-            shadowmap-type="pcf"
-        >
+        <DGScene>
 
             <c.Camera />
 
@@ -155,6 +145,6 @@ export default function Porch() {
                 mount-point="0.5 0.5"
             />
 
-        </lume-scene>
+        </DGScene>
     )
 }

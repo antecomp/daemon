@@ -1,5 +1,4 @@
-import { useDGShader } from "@/3d/pipeline/dgRender";
-import { Scene } from "lume";
+import DGScene from "@/3d/components/DGScene";
 import { createSignal } from 'solid-js'
 import { NavCoord, NavMap } from "@/3d/tilenav/tilenav.types";
 
@@ -7,7 +6,6 @@ import Clouds from "@/shared/components/Clouds/Clouds";
 
 import world from './assets/world1.glb';
 import NM from './assets/NM.json';
-import applyRoomEnvironment from "@/3d/pipeline/applyRoomEnvironment";
 import createNav from "@/3d/nav/createNav";
 import { DGDEV } from "@/devtools/dev";
 
@@ -22,9 +20,6 @@ import NavCompass from "@/3d/nav/NavCompass";
 
 export default function TestB() {
     const nav = createNav(NM as NavMap, { maxYaw: 20, maxPitch: 20 });
-    let sceneRef!: Scene;
-    useDGShader(() => sceneRef);
-    applyRoomEnvironment(() => sceneRef);
 
     DGDEV.attach(nav.state, 'tnav');
 
@@ -34,13 +29,10 @@ export default function TestB() {
     return (
         <nav.Provider>
             <NavCompass/>
-            <lume-scene
-                ref={sceneRef}
-                webgl
+            <DGScene
+                roomEnvironment
                 shadow-mode="basic"
-                id='SCENE'
                 physically-correct-lights
-                perspective="800"
             >
                 <nav.camera.Camera />
 
@@ -64,7 +56,7 @@ export default function TestB() {
                     initialTime={2894}
                 />
 
-            </lume-scene>
+            </DGScene>
         </nav.Provider>
     )
 }
