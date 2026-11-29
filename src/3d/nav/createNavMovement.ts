@@ -123,6 +123,11 @@ export default function createNavMovement(nav: NavState, blocked: () => boolean)
         }
     };
 
+    function onBlur() {
+        heldActions.clear();
+        nextAllowedTime.clear();
+    }
+
     let raf: number | null = null;
 
     const loop = (now: number) => {
@@ -144,12 +149,14 @@ export default function createNavMovement(nav: NavState, blocked: () => boolean)
     onMount(() => {
         document.addEventListener('keydown', handleKeyDown);
         document.addEventListener('keyup', handleKeyUp);
+        window.addEventListener('blur', onBlur)
         raf = requestAnimationFrame(loop);
     });
 
     onCleanup(() => {
         document.removeEventListener('keydown', handleKeyDown);
         document.removeEventListener('keyup', handleKeyUp);
+        window.removeEventListener('blur', onBlur);
         if (raf !== null) {
             cancelAnimationFrame(raf);
             raf = null;
