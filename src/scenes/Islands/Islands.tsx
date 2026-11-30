@@ -3,7 +3,7 @@ import { Show } from 'solid-js';
 import { createStore } from "solid-js/store";
 
 import NM from './assets/NEONM.json?navmap'
-import NavCompass from "@/3d/nav/NavCompass";
+import NavCompass from "@/features/nav/NavCompass";
 
 import Billboard from "@/3d/components/Billboard";
 import Clouds from "@/shared/components/Clouds/Clouds";

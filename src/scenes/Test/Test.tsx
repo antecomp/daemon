@@ -7,7 +7,7 @@ import { playSoundOnce } from '@/shared/utils/playSound';
 
 import yeah_sound from './assets/yeah.ogg'
 import bonk_sound from '@/assets/sfx/misc/bonk.mp3';
-import NavCompass from '@/3d/nav/NavCompass';
+import NavCompass from "@/features/nav/NavCompass";
 
 import viya_texture from "@/assets/artwork/characters/viya.png"
 import viya_dialogue from './data/viya.bny';

@@ -11,7 +11,7 @@ import controls_dia from '@/assets/misc/controls dia.png';
 import { Motor, Plane } from 'lume';
 import { createEffect, createReaction, createSignal, JSX, onMount, Show, untrack } from 'solid-js';
 
-import NavCompass from '@/3d/nav/NavCompass';
+import NavCompass from "@/features/nav/NavCompass";
 import AtTile from '@/3d/nav/AtTile';
 import Interactable from '@/3d/components/Interactable';
 import DGScene from '@/3d/components/DGScene';

@@ -1,9 +1,9 @@
 import { createMemo, For, Show } from "solid-js";
-import { NavCoord, NavTileMask } from "../tilenav/tilenav.types";
-import { navCoordToTuple } from "../tilenav/tilenav.utils";
-import needle from '../tilenav/assets/needle.png';
-import '../tilenav/nav-compass.css';
-import { useNavContext } from "./navContext";
+import { NavCoord, NavTileMask } from "@/3d/tilenav/tilenav.types";
+import { navCoordToTuple } from "@/3d/tilenav/tilenav.utils";
+import needle from './assets/needle.png';
+import './nav-compass.css';
+import { useNavContext } from "@/3d/nav/navContext";
 import { dialogueOngoing } from "@/core/dialogue/dialogueSession";
 
 const EDGE_BORDER = "dashed white 1px";

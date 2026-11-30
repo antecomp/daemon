@@ -6,7 +6,7 @@ import river from './assets/river.glb'
 import island_surface from './assets/island_surface.glb'
 
 import NM from './assets/NEONM.json?navmap';
-import NavCompass from '@/3d/nav/NavCompass';
+import NavCompass from "@/features/nav/NavCompass";
 import { ShaderMaterial } from "three";
 import river_shader from './assets/river.glsl';
 import passthrough_vert from '@/3d/shaders/post-processing/passfog.vert.glsl'

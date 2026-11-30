@@ -3,7 +3,7 @@ import Billboard from "@/3d/components/Billboard";
 import { addLogMessage } from "@/app/shell/hud/EventLog";
 import { playSoundOnce } from "@/shared/utils/playSound";
 import Clouds from "@/shared/components/Clouds/Clouds";
-import NavCompass from "@/3d/nav/NavCompass";
+import NavCompass from "@/features/nav/NavCompass";
 import { startBattle } from "@/features/battle/startBattle";
 import { OPPONENT_BNUY } from "@/data/battles/bnuy";
 import AtTile from "@/3d/nav/AtTile";
