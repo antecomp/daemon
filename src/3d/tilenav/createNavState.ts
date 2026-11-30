@@ -1,7 +1,6 @@
 import { Accessor, createSignal } from "solid-js";
-import { NavCoord, NavMap } from "../tilenav/tilenav.types";
+import { NavCoord, NavMap, NavPlayerPosition, Occupant } from "./tilenav.types";
 import { createStore, type SetStoreFunction } from "solid-js/store";
-import { NavPlayerPosition, Occupant } from "./nav.types";
 
 export type NavState = {
     navmap: NavMap,

@@ -15,7 +15,7 @@ import neko_dialogue from './data/strange.bny';
 
 import { DGDEV } from '@/devtools/dev';
 import DGScene from '@/3d/components/DGScene';
-import createNav from '@/3d/nav/createNav';
+import createNav from '@/3d/tilenav/createNav';
 import createDialogueWithCamOverride from '@/3d/cam/dialogueCam';
 
 export default function Test() {

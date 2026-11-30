@@ -3,7 +3,7 @@ import { NavCoord, NavTileMask } from "@/3d/tilenav/tilenav.types";
 import { navCoordToTuple } from "@/3d/tilenav/tilenav.utils";
 import needle from './assets/needle.png';
 import './nav-compass.css';
-import { useNavContext } from "@/3d/nav/navContext";
+import { useNavContext } from "@/3d/tilenav/navContext";
 import { dialogueOngoing } from "@/core/dialogue/dialogueSession";
 
 const EDGE_BORDER = "dashed white 1px";

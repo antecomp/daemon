@@ -2,9 +2,9 @@ import { createEffect } from "solid-js";
 import { CameraController, SwayLimits } from "../cam/cam.types";
 import createCamera from "../cam/createCamera";
 import { NavState } from "./createNavState";
-import { NavCoord, NavMap } from "../tilenav/tilenav.types";
+import { NavCoord, NavMap } from "./tilenav.types";
 import { XYZ } from "@/shared/types/3d.types";
-import { navCoordToTuple } from "../tilenav/tilenav.utils";
+import { navCoordToTuple } from "./tilenav.utils";
 
 function cameraPositionForTile(tile: NavCoord, nm: NavMap): XYZ {
     const [tx, tz] = navCoordToTuple(tile);

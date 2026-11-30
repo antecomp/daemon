@@ -1,12 +1,12 @@
 import { ParentProps } from "solid-js";
-import { NavMap } from "../tilenav/tilenav.types";
+import { NavMap } from "./tilenav.types";
 import { SwayLimits } from "../cam/cam.types";
 import createNavState, { NavState } from "./createNavState";
 import createNavCamera from "./createNavCamera";
 import createNavMovement from "./createNavMovement";
 import { NavProvider } from "./navContext";
 import { sceneLock } from "@/app/shell/locks/UILockManager";
-import playStepSound from "../tilenav/stepsound";
+import playStepSound from "./stepsound";
 
 export type Nav = {
     state: NavState;

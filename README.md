@@ -41,6 +41,7 @@ Runs all tests. This automatically re-runs whenever the code updates so it's bes
   * `components/` primitives (Interactable, Billboard, etc.)
   * `pipeline/` render passes, shadows, runtime utilities
   * `shaders/post-processing/` engine-wide shader passes.
+  * `tilenav/` tile-based navigation (navmap types, player state, movement, camera, tile-anchored objects)
 * **`scenes/`**
   Game worlds / 3D environments.
   Each scene has:
@@ -80,8 +81,9 @@ src
 │   ├── camera                  
 │   ├── components              3D env primitives/wrappers (f.e "Interactable")
 │   ├── pipeline                Rending pipeline utils (hooks to attach render passes, shadows, etc.)
-│   └── shaders
-│       └── post-processing
+│   ├── shaders
+│   │   └── post-processing
+│   └── tilenav                 tile-based navigation.
 ├── app                         Main app *ui* components, container for Main.tsx (root component and shell of the whole game UI)
 │   ├── assets
 │   └── shell                   Components composing Main, organized by system/purpose

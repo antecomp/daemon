@@ -7,7 +7,7 @@ import NavCompass from "@/features/nav/NavCompass";
 
 import Billboard from "@/3d/components/Billboard";
 import Clouds from "@/shared/components/Clouds/Clouds";
-import AtTile from "@/3d/nav/AtTile";
+import AtTile from "@/3d/tilenav/AtTile";
 
 import { addLogMessage } from "@/app/shell/hud/EventLog";
 
@@ -26,7 +26,7 @@ import { OPPONENT_PARALLACTIC } from "@/data/battles/parallactic";
 
 import scarecrow from './assets/placeholder_scarecrow.glb';
 import triggerGameOver from "@/features/gameover/GameOver";
-import createNav from "@/3d/nav/createNav";
+import createNav from "@/3d/tilenav/createNav";
 import DGScene from "@/3d/components/DGScene";
 
 export default function Islands() {

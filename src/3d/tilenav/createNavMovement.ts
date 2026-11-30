@@ -1,9 +1,8 @@
-import { Direction, NavCoord, NavTileMask } from "../tilenav/tilenav.types";
-import { NavAction, NavEvent } from "./nav.types";
-import { navCoordToTuple } from "../tilenav/tilenav.utils";
+import { Direction, NavAction, NavCoord, NavEvent, NavTileMask } from "./tilenav.types";
+import { navCoordToTuple } from "./tilenav.utils";
 import { NavState } from "./createNavState";
 import { onCleanup, onMount } from "solid-js";
-import { ACTION_TIMING, KEY_TO_ACTIONS } from "./nav.config";
+import { ACTION_TIMING, KEY_TO_ACTIONS } from "./tilenav.config";
 
 // Directions -> Tile Deltas
 const dirDX = [0, -1, 0, 1];

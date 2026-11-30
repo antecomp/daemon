@@ -6,9 +6,9 @@ import Clouds from "@/shared/components/Clouds/Clouds";
 import NavCompass from "@/features/nav/NavCompass";
 import { startBattle } from "@/features/battle/startBattle";
 import { OPPONENT_BNUY } from "@/data/battles/bnuy";
-import AtTile from "@/3d/nav/AtTile";
+import AtTile from "@/3d/tilenav/AtTile";
 import attachToConsole from "@/devtools/attachToConsole";
-import createNav from "@/3d/nav/createNav";
+import createNav from "@/3d/tilenav/createNav";
 import DGScene from "@/3d/components/DGScene";
 import { createSignal } from 'solid-js';
 

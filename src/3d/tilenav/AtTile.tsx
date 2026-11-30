@@ -1,6 +1,6 @@
 import { createEffect, createMemo, onCleanup, ParentProps } from "solid-js";
-import { NavCoord } from "../tilenav/tilenav.types";
-import { getWSPositionOfTile, navCoordToTuple, tupleToNavCoord } from "../tilenav/tilenav.utils";
+import { NavCoord } from "./tilenav.types";
+import { getWSPositionOfTile, navCoordToTuple, tupleToNavCoord } from "./tilenav.utils";
 import { useNavContext } from "./navContext";
 
 // Hey! Just make the children offset their y to get the height right. Don't make it the responsibility here.

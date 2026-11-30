@@ -12,7 +12,7 @@ import { Motor, Plane } from 'lume';
 import { createEffect, createReaction, createSignal, JSX, onMount, Show, untrack } from 'solid-js';
 
 import NavCompass from "@/features/nav/NavCompass";
-import AtTile from '@/3d/nav/AtTile';
+import AtTile from '@/3d/tilenav/AtTile';
 import Interactable from '@/3d/components/Interactable';
 import DGScene from '@/3d/components/DGScene';
 import { navCoordToTuple } from '@/3d/tilenav/tilenav.utils';
@@ -34,7 +34,7 @@ import showBattleTutorial from '@/features/battle/tutorial/BattleTutorial';
 
 import lerp from '@/shared/utils/lerp';
 import sleep from '@/shared/utils/sleep';
-import createNav from '@/3d/nav/createNav';
+import createNav from '@/3d/tilenav/createNav';
 import createDialogueWithCamOverride from '@/3d/cam/dialogueCam';
 
 const DEMO_POPUP_STYLE: JSX.HTMLAttributes<HTMLParagraphElement>['style'] = {

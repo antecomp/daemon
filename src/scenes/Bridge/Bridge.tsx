@@ -19,7 +19,7 @@ import { setCurrentScene } from "@/app/shell/scene-container/SceneContainer";
 
 import fox_sprite from '@/assets/artwork/dæmons/fox.png';
 import showBattleTutorial from "@/features/battle/tutorial/BattleTutorial";
-import AtTile from "@/3d/nav/AtTile";
+import AtTile from "@/3d/tilenav/AtTile";
 import Billboard from "@/3d/components/Billboard";
 import { startBattle } from "@/features/battle/startBattle";
 import { OPPONENT_FOX } from "@/data/battles/fox";
@@ -29,7 +29,7 @@ import { startDialogue } from "@/core/dialogue/dialogueSession";
 
 import fox_dialogue from './data/fox.bny';
 import DGScene from "@/3d/components/DGScene";
-import createNav from "@/3d/nav/createNav";
+import createNav from "@/3d/tilenav/createNav";
 
 export default function Bridge() {
 
