@@ -1,58 +1,38 @@
-import { createEffect, onCleanup, ParentProps } from "solid-js";
+import { createEffect, createMemo, onCleanup, ParentProps } from "solid-js";
 import { NavCoord } from "./tilenav.types";
 import { getWSPositionOfTile, navCoordToTuple, tupleToNavCoord } from "./tilenav.utils";
-import { useNavContext } from "./createTileNavigator";
+import { useNavContext } from "./navContext";
 
 // Hey! Just make the children offset their y to get the height right. Don't make it the responsibility here.
 // Also note that you can totally do half tiles (i.e 0.5,0.5) to move within the tile dimensions here!
-
-interface OnTileProps extends ParentProps {
+interface AtTileProps extends ParentProps {
     pos: NavCoord,
-    onWalkInto?: () => void
-    occupying?: boolean
+    occupying?: boolean,
+    onBump?: () => void,
+    onEnter?: () => void
 }
 
-/**
- * Anchors children to a world-space tile position and marks that tile as occupied
- * for as long as this component is mounted at the given `pos`.
- *
- * Occupancy rounds fractional coordinates to the nearest tile index, while rendered
- * world-space placement keeps the exact `pos` value.
- * 
- * @prop onWalkInto -- Optional function to run when the player navigates into this tile.
- */
-export default function AtTile(props: OnTileProps) {
+export default function AtTile(props: AtTileProps) {
 
-    const nc = useNavContext();
+    const nav = useNavContext();
 
-    let releaseTileOccupancy: (() => void) | null = null;
-    
+    const tile = createMemo(() => tupleToNavCoord(
+        navCoordToTuple(props.pos).map(Math.round) as [number, number]
+    ));
+
     createEffect(() => {
-        // Release tile that was previously occupied
-        releaseTileOccupancy && releaseTileOccupancy();
-
-        const shouldOccupy = props.occupying ?? true;
-        if(!shouldOccupy) return;
-        // Occupy new tile, update release for new tile.
-        releaseTileOccupancy = nc.occupyTile(
-            // Round fractional pos (i.e 1.5,1.3) to integer tile coords.
-            tupleToNavCoord(
-                navCoordToTuple(props.pos).map(e => Math.round(e)) as [number, number]
-            )
-        );
+        if (!(props.occupying ?? true)) return;
+        const release = nav.state.occupy(tile(), () => props.onBump?.());
+        onCleanup(release); // runs before each re-run and on unmount
     });
 
-    nc.navListen((e) => {
-        if(e.type == 'move' && e.target == props.pos) props.onWalkInto?.();
-    });
-
-    onCleanup(() => {
-        releaseTileOccupancy && releaseTileOccupancy();
-    })
+    onCleanup(nav.movement.addNavMovementListener(event => {
+        if (event.type === 'move' && event.to === tile()) props.onEnter?.();
+    }));
 
     return <lume-element3d
         align-point="0.5 0.5"
-        position={getWSPositionOfTile(props.pos, nc.navMap).join(' ')}
+        position={getWSPositionOfTile(props.pos, nav.state.navmap).join(' ')}
     >
         {props.children}
     </lume-element3d>

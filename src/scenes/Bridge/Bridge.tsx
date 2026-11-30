@@ -1,19 +1,12 @@
-import { GltfModel, Motor, Scene } from "lume";
+import { GltfModel, Motor } from "lume";
 import { createEffect, createSignal, onMount, Show } from "solid-js";
-// import PlayerCam from "@/components/lume/playerCam/PlayerCam";
-import { useDGShader } from "@/3d/pipeline/dgRender";
-//import Freecam from "@/3d/camera/Freecam";
-import PlayerCam from '@/3d/camera/PlayerCam';
-//import NavigationPlane from '@/3d/components/navigation/NavigationPlane';
 
 import world from './assets/bridge_a_bake.glb';
 import river from './assets/river.glb'
 import island_surface from './assets/island_surface.glb'
 
-import NM from './assets/NEONM.json';
-import createTileNavigator from '@/3d/tilenav/createTileNavigator';
-import { NavMap } from '@/3d/tilenav/tilenav.types';
-import NavCompass from '@/3d/tilenav/NavCompass';
+import NM from './assets/NEONM.json?navmap';
+import NavCompass from "@/features/nav/NavCompass";
 import { ShaderMaterial } from "three";
 import river_shader from './assets/river.glsl';
 import passthrough_vert from '@/3d/shaders/post-processing/passfog.vert.glsl'
@@ -35,20 +28,21 @@ import triggerGameOver from "@/features/gameover/GameOver";
 import { startDialogue } from "@/core/dialogue/dialogueSession";
 
 import fox_dialogue from './data/fox.bny';
+import DGScene from "@/3d/components/DGScene";
+import createNav from "@/3d/tilenav/createNav";
 
 export default function Bridge() {
-    let sceneRef!: Scene;
+
+    const nav = createNav(NM);
 
     let riverRef!: GltfModel
 
     const [hasDefeatedFox, setHasDefeatedFox] = createSignal(false);
 
-    useDGShader(() => sceneRef);
-
     let sceneTransitionStart = false;
     createEffect(() => {
         // Crossing into the islands scene. Change this to navlisten?
-        if (navController.state().tile == '22,0' && !sceneTransitionStart) {
+        if (nav.state.position().tile == '22,0' && !sceneTransitionStart) {
             sceneTransitionStart = true;
             setCurrentScene('Islands');
         }
@@ -88,25 +82,11 @@ export default function Bridge() {
 
     createMusicTrack({ src: windsfx });
 
-    const { cameraControlSignals, navController, navListen, NavContextProvider } = createTileNavigator(NM as NavMap);
-
-    navListen(e => e.type == 'move' && e.target == '13,4' && !e.success && addLogMessage('No turning back now.'));
-
     return (
-        <NavContextProvider>
+        <nav.Provider>
             <NavCompass />
-            <lume-scene
-                webgl
-                ref={sceneRef}
-                shadow-mode="pcf"
-                id='SCENE'
-                physically-correct-lights
-                perspective="800"
-                shadowmap-type="pcfsoft"
-            //fog-mode="linear" fog-color="#000000" fog-near="1000" fog-far="1200"
-            >
-                <PlayerCam {...cameraControlSignals()} sceneRef={sceneRef} />
-                {/* <Freecam sceneRef={sceneRef!} /> */}
+            <DGScene>
+                <nav.camera.Body />
                 <lume-ambient-light intensity={3} />
                 <lume-gltf-model
                     align-point="0.5 0.5"
@@ -133,7 +113,7 @@ export default function Bridge() {
                 <Show when={!hasDefeatedFox()}>
                     <AtTile
                         pos="0,0"
-                        onWalkInto={() => addLogMessage('A strange fox is blocking my path.')}
+                        onBump={() => addLogMessage('A strange fox is blocking my path.')}
                     >
                         <Billboard
                             texture={fox_sprite}
@@ -142,12 +122,12 @@ export default function Bridge() {
                             interactions={[
                                 () => addLogMessage("As you reach out, the fox snarls loudly."),
                                 async () => {
-                                    await startDialogue(fox_dialogue, {speakerNames: {FOX: 'A Rogue Zenko'}});
+                                    await startDialogue(fox_dialogue, { speakerNames: { FOX: 'A Rogue Zenko' } });
                                     const outcome = await startBattle(OPPONENT_FOX, showBattleTutorial)
-                                    if(outcome === BattleOutcome.PlayerVictory) {
+                                    if (outcome === BattleOutcome.PlayerVictory) {
                                         setHasDefeatedFox(true);
                                     } else {
-                                        triggerGameOver(() => navController.setCurrentTile('-7,34'))
+                                        triggerGameOver(() => nav.state.warpTo('-7,34', 0))
                                     }
                                 },
                                 () => addLogMessage("There is a strange fox blocking my path. It is staring at me intensely.")
@@ -161,7 +141,7 @@ export default function Bridge() {
                     size="10000 10000 100"
                     initialTime={-100}
                 />
-            </lume-scene>
-        </NavContextProvider>
+            </DGScene>
+        </nav.Provider>
     )
 }

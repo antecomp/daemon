@@ -1,13 +1,9 @@
-import { useDGShader } from "@/3d/pipeline/dgRender";
-import { GltfModel, Scene } from "lume";
+import { GltfModel } from "lume";
 import { Show } from 'solid-js';
 import { createStore } from "solid-js/store";
 
-import createTileNavigator from "@/3d/tilenav/createTileNavigator";
-import NM from './assets/NEONM.json'
-import PlayerCam from "@/3d/camera/PlayerCam";
-import NavCompass from "@/3d/tilenav/NavCompass";
-import { NavMap } from "@/3d/tilenav/tilenav.types";
+import NM from './assets/NEONM.json?navmap'
+import NavCompass from "@/features/nav/NavCompass";
 
 import Billboard from "@/3d/components/Billboard";
 import Clouds from "@/shared/components/Clouds/Clouds";
@@ -30,14 +26,13 @@ import { OPPONENT_PARALLACTIC } from "@/data/battles/parallactic";
 
 import scarecrow from './assets/placeholder_scarecrow.glb';
 import triggerGameOver from "@/features/gameover/GameOver";
+import createNav from "@/3d/tilenav/createNav";
+import DGScene from "@/3d/components/DGScene";
 
 export default function Islands() {
   let islands_ref!: GltfModel;
-  let sceneRef!: Scene;
-  useDGShader(() => sceneRef, 'quantized');
-  // applyRoomEnvironment(() => sceneRef)
 
-  const { cameraControlSignals, NavContextProvider, navController } = createTileNavigator(NM as NavMap);
+  const nav = createNav(NM);
 
   const [completedBattles, setCompletedBattles] = createStore({
     crow: false,
@@ -53,8 +48,7 @@ export default function Islands() {
       pres: false,
       para: false
     });
-    //navController.setDirection(Direction.EAST);
-    navController.setCurrentTile('-10,-10');
+    nav.state.warpTo('-10,-10', 3);
   }
 
   function battleToContinue(who: keyof typeof completedBattles) {
@@ -64,7 +58,7 @@ export default function Islands() {
       pres: OPPONENT_PRESCIENTIA,
       para: OPPONENT_PARALLACTIC
     }[who]).then(outcome => {
-      if(outcome === BattleOutcome.PlayerVictory) {
+      if (outcome === BattleOutcome.PlayerVictory) {
         setCompletedBattles(who, true);
       } else {
         triggerGameOver(resetProgress);
@@ -73,15 +67,10 @@ export default function Islands() {
   }
 
   return (
-    <NavContextProvider>
-      <NavCompass/>
-      <lume-scene webgl perspective="800" ref={sceneRef}
-      >
-        <PlayerCam
-          sceneRef={sceneRef}
-          {...cameraControlSignals()}
-          //interactionDistance={100}
-        />
+    <nav.Provider>
+      <NavCompass />
+      <DGScene>
+        <nav.camera.Body />
 
         <lume-ambient-light intensity="6.5" />
         <lume-gltf-model
@@ -94,7 +83,7 @@ export default function Islands() {
         <Show when={!completedBattles.crow}>
           <AtTile
             pos='1,-8'
-            onWalkInto={() => addLogMessage('There is a crow blocking your path.')}
+            onBump={() => addLogMessage('There is a crow blocking your path.')}
           >
             <Billboard
               id="crow"
@@ -113,7 +102,7 @@ export default function Islands() {
         <Show when={!completedBattles.pres}>
           <AtTile
             pos='1,-2'
-            onWalkInto={() => battleToContinue('pres')}
+            onBump={() => battleToContinue('pres')}
           >
             <Billboard
               texture={bttle_placeholder}
@@ -126,7 +115,7 @@ export default function Islands() {
         <Show when={!completedBattles.astra}>
           <AtTile
             pos='1,2'
-            onWalkInto={() => battleToContinue('astra')}
+            onBump={() => battleToContinue('astra')}
           >
             <Billboard
               texture={bttle_placeholder}
@@ -140,7 +129,7 @@ export default function Islands() {
         <Show when={!completedBattles.para}>
           <AtTile
             pos='3,7'
-            onWalkInto={() => battleToContinue('para')}
+            onBump={() => battleToContinue('para')}
           >
             <Billboard
               texture={bttle_placeholder}
@@ -165,7 +154,7 @@ export default function Islands() {
           position="0 -750 0"
         />
 
-      </lume-scene>
-    </NavContextProvider>
+      </DGScene>
+    </nav.Provider>
   )
 }

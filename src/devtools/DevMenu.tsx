@@ -55,7 +55,6 @@ export default function DevMenu() {
                 "Islands",
                 "Liminality",
                 "Porch",
-                "AnotherScene",
                 "DefaultScene",
                 "Sponza",
                 "Doors",

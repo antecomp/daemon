@@ -1,11 +1,9 @@
-import applyDGShader from "@/3d/pipeline/dgRender";
-import { ObjModel, Scene } from "lume";
-import {onMount} from "solid-js";
+import { ObjModel } from "lume";
+import { onMount } from "solid-js";
 import barobj from "./models/bar2.obj"
 import barmtl from "./models/bar2.mtl"
 import applyShadows from "@/3d/pipeline/applyShadows";
 import starfield from "@/assets/3d/textures/starfield.png"
-import PlayerCam from "@/3d/camera/PlayerCam";
 
 import mimicry_icon from '../../assets/artwork/dæmons/mimicry_icon.png';
 import serpent_icon from '../../assets/artwork/dæmons/snaek_icon.png';
@@ -26,14 +24,14 @@ import bt6 from '@/assets/placeholders/battletut/tut6.png'
 import sleep from "@/shared/utils/sleep";
 import { createTutorialOverlay } from "@/shared/ui/extras/TutorialOverlay";
 import { OPPONENT_MIMICRY } from "@/data/battles/mimic";
+import createCamera from "@/3d/cam/createCamera";
+import DGScene from "@/3d/components/DGScene";
 
 
 export default function BarScene() {
-    let sceneRef!: Scene;
     let aaa!: ObjModel;
-    
+
     onMount(() => {
-        sceneRef && requestAnimationFrame(() => applyDGShader(sceneRef));
         aaa && applyShadows(aaa);
     });
 
@@ -42,63 +40,56 @@ export default function BarScene() {
         sleep(3250).then(() => createTutorialOverlay([bt1, bt2, bt3, bt4, bt5, bt6]))
     }
 
+    const cam = createCamera({
+        pos: [-719, -327, 151],
+        yaw: 50, pitch: 0,
+        sway: { maxPitch: 15, maxYaw: 40 }
+    })
+
     return (
         <>
-        <CornerRect width="500px" height="111px" borderSize={1} borderType="solid white" corners={[cr, undefined, undefined, cr]} class='battle-playtest-container'>
-            <div class='battle-playtest-menu'>
-                <div class="battle-playtest-option" onClick={spawnBattleTutorial}>
-                    <img src={serpent_icon}/>
-                    Battle the Panoptesian Serpent (Tutorial)
+            <CornerRect width="500px" height="111px" borderSize={1} borderType="solid white" corners={[cr, undefined, undefined, cr]} class='battle-playtest-container'>
+                <div class='battle-playtest-menu'>
+                    <div class="battle-playtest-option" onClick={spawnBattleTutorial}>
+                        <img src={serpent_icon} />
+                        Battle the Panoptesian Serpent (Tutorial)
+                    </div>
+                    <div class='battle-playtest-option' onClick={() => startBattle(OPPONENT_MIMICRY)}>
+                        <img src={mimicry_icon} />
+                        Battle the Mimicry (More Difficult)
+                    </div>
                 </div>
-                <div class='battle-playtest-option' onClick={() => startBattle(OPPONENT_MIMICRY)}>
-                   <img src={mimicry_icon}/> 
-                    Battle the Mimicry (More Difficult)
-                </div>
-            </div>
-        </CornerRect>
-        <lume-scene
-            webgl
-            ref={sceneRef}
-            id='SCENE'
-            shadow-mode="pcf" 
-            perspective="800"
-            shadowmap-type="pcf"
-        >
+            </CornerRect>
+            <DGScene>
 
-            <PlayerCam
-                sceneRef={sceneRef}
-                basePos={[-719, -327, 151]}
-                baseOri={{yaw: 50, pitch: 0}}
-                maxPitch={15}
-                maxYaw={40}
-            />
+                <cam.Body />
 
-            <lume-ambient-light intensity={0.5}/>
-            <lume-point-light position="-500 -180" intensity={1250} cast-shadow="true"/>
+                <lume-ambient-light intensity={0.5} />
+                <lume-point-light position="-500 -180" intensity={1250} cast-shadow="true" />
 
-            <lume-obj-model
-                ref={aaa}
-                obj={barobj}
-                mtl={barmtl}
-                scale="50 50 50"
-                receive-shadow="true"
-                cast-shadow="true"
-            />
+                <lume-obj-model
+                    ref={aaa}
+                    obj={barobj}
+                    mtl={barmtl}
+                    scale="50 50 50"
+                    receive-shadow="true"
+                    cast-shadow="true"
+                />
 
-            <lume-sphere
-                id="stars"
-                texture={starfield}
-                receive-shadow="false"
-                //@ts-ignore
-                has="basic-material"
-                sidedness="back"
-                size="5000 5000 5000"
-                mount-point="0.5 0.5 0.5"
-                color="white"
-            />
+                <lume-sphere
+                    id="stars"
+                    texture={starfield}
+                    receive-shadow="false"
+                    //@ts-ignore
+                    has="basic-material"
+                    sidedness="back"
+                    size="5000 5000 5000"
+                    mount-point="0.5 0.5 0.5"
+                    color="white"
+                />
 
 
-        </lume-scene>
+            </DGScene>
         </>
     )
 }

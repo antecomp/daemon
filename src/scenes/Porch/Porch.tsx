@@ -1,12 +1,9 @@
-import { ObjModel, Scene } from "lume";
+import { ObjModel } from "lume";
 import { onMount, createSignal, Show, } from "solid-js"
 import { addLogMessage } from "@/app/shell/hud/EventLog";
 import applyShadows from "@/3d/pipeline/applyShadows";
 import Billboard from "@/3d/components/Billboard";
-import { useDGShader } from '@/3d/pipeline/dgRender';
-import PlayerCam from '@/3d/camera/PlayerCam';
-import createCameraController from '@/3d/camera/createCameraController';
-import { createDialogueWithCamOvr } from '@/3d/camera/dialogueCamera';
+import DGScene from "@/3d/components/DGScene";
 import { createMusicTrack } from '@/core/audio/createMusicTrack';
 import { MusicManager } from '@/core/audio/musicManager';
 import red from '@/assets/placeholders/red.png';
@@ -21,25 +18,17 @@ import mapmtl from './models/map.mtl';
 import viya_dialogue from './dialogues/viya.bny';
 import rabbit_dialogue from './dialogues/porch_rabbit.bny';
 
-import { DGDEV } from "@/devtools/dev";
 import { createBattleYieldHandler } from "@/features/battle/createBattleYieldHandler";
 import { OPPONENT_MIMICRY } from "@/data/battles/mimic";
 import { startDialogue } from "@/core/dialogue/dialogueSession";
 import pickRandom from "@/shared/utils/pickRandom";
+import createCamera from "@/3d/cam/createCamera";
+import createDialogueWithCamOverride from "@/3d/cam/dialogueCam";
 
 export default function Porch() {
-    let sceneRef!: Scene;
-    useDGShader(() => sceneRef);
-
     const [showRabbit, setShowRabbit] = createSignal(true);
 
     const [viyaTex, setViyaTex] = createSignal(viyaTexture);
-
-    const { cameraControlSignals, cameraController } = createCameraController(
-        [-230, -317, 128],
-        { yaw: -72, pitch: 0 },
-        { maxYaw: 45, maxPitch: 30 }
-    );
 
     let mapRef: ObjModel | undefined;
 
@@ -54,37 +43,27 @@ export default function Porch() {
         test.src = "PWL/erokia-496757.wav"
     }, 30000);
 
-    const viyaDialogue = createDialogueWithCamOvr(
-        cameraController,
-        { pos: [-183, -322, 34], ori: { yaw: -84, pitch: 0 }, anim: true },
+    const c = createCamera({ pos: [-230, -317, 128], sway: { maxPitch: 30, maxYaw: 45 }, yaw: -72 });
+    const viyaDialogue = createDialogueWithCamOverride(
+        c,
         viya_dialogue,
+        { pos: [-183, -322, 34], yaw: -84, pitch: 0, sway: 'center' },
         {
             yieldHandlers: {
                 battle: createBattleYieldHandler(OPPONENT_MIMICRY)
             },
-
             signalHandlers: {
                 get_question_prompt(_, runtime) {
                     runtime.memory.set('question_prompt', pickRandom(['Go for it.', 'I\'ll try my best', 'Alright.']))
                 }
             }
         }
-    )
+    );
 
     return (
-        <lume-scene
-            webgl
-            ref={sceneRef}
-            id='SCENE'
-            shadow-mode="pcf"
-            perspective="800"
-            shadowmap-type="pcf"
-        >
+        <DGScene>
 
-            <PlayerCam
-                {...cameraControlSignals()}
-                sceneRef={sceneRef!}
-            />
+            <c.Body />
 
             <lume-ambient-light intensity={4} />
 
@@ -126,10 +105,7 @@ export default function Porch() {
                     () => addLogMessage(`She doesn't take too kindly to your prodding.`, 'red'),
                     () => {
                         const dialogueMusic = MusicManager.pushTrack({ src: 'PWL/pw_celesta_meloD.mp3' }).id
-                        viyaDialogue.start().finally(() => {
-                            DGDEV.log("Viya dialogue done!");
-                            MusicManager.removeTrack(dialogueMusic)
-                        })
+                        viyaDialogue.start().finally(() => MusicManager.removeTrack(dialogueMusic));
                     },
                     //() => addLogMessage(`She is smoking a cigarette.`)
                     () => setViyaTex(pallasTexture)
@@ -141,6 +117,8 @@ export default function Porch() {
                     texture={friendTexture}
                     scale={50}
                     position="-70 -266 200"
+                    onHover={(uv, mouse) => console.log('rabbit hover: ' + uv.toArray() + mouse.toArray())}
+                    onHoverLeave={() => console.log('rabbit hover end')}
                     interactions={[
                         //() => addLogMessage(`Best not to pet the rabbit. He is in a precarious spot.`),
                         () => addLogMessage('You pet the rabbit.'),
@@ -167,6 +145,6 @@ export default function Porch() {
                 mount-point="0.5 0.5"
             />
 
-        </lume-scene>
+        </DGScene>
     )
 }

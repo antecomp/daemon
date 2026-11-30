@@ -1,5 +1,6 @@
 import world from '@/scenes/Demo/assets/dgdemo.glb';
 
+/** Todo: Change to use prop / config? Maybe also pull into NavTilePainter */
 export default function PainterPreviewMap() {
     return <>
         {/* <lume-ambient-light intensity={1} /> */}

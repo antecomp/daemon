@@ -1,7 +1,7 @@
 import { Coord2D } from "@/shared/types/3d.types";
-import { NavCoord, NavMap, NavTileMask } from "./tilenav.types";
+import { NavCoord, NavMap, NavTileMask } from "@/3d/tilenav/tilenav.types";
 import { createMemo, For } from "solid-js";
-import { GRID_COORDS, WINDOW_SIZE_TILES } from "./tilenav.config";
+import { GRID_COORDS, WINDOW_SIZE_TILES } from "../painter.config";
 
 export default function NavTilePreviewer(props: {
     NM: NavMap,

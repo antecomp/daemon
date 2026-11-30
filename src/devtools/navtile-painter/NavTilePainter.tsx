@@ -1,21 +1,21 @@
 import { createStore } from "solid-js/store";
-import { Direction, NavCoord, NavMap, NavTileMask, StepSFXCategory, StepSFXNames } from "./tilenav.types";
+import { Direction, NavCoord, NavMap, NavTileMask, StepSFXCategory, StepSFXNames } from "@/3d/tilenav/tilenav.types";
 import { createEffect, createMemo, createSignal, For, on, onCleanup, onMount } from "solid-js";
-import NavTilePreviewer from "./NavTilePreviewer";
-import { GRID_COORDS, WINDOW_HALF_SIZE_TILES } from "./tilenav.config";
-import { WINDOW_SIZE_TILES } from "./tilenav.config";
+import NavTilePreviewer from "./preview/NavTilePreviewer";
+import { GRID_COORDS, WINDOW_HALF_SIZE_TILES } from "./painter.config";
+import { WINDOW_SIZE_TILES } from "./painter.config";
 
 import './navtile-painter.css'
 import '@/shared/styles/base.css'
-import NavTilePreviewCamera from "./NavTilePreviewCamera";
-import PainterPreviewMap from "./PainterPreviewMap";
+import NavTilePreviewCamera from "./preview/NavTilePreviewCamera";
+import PainterPreviewMap from "./preview/PainterPreviewMap";
 import downloadObjectAsJson from "@/shared/utils/downloadAsJson";
 
 import 'lume'
 import { render, Scene } from "lume";
-import { getWSPositionOfTile } from "./tilenav.utils";
-import playStepSound from "./stepsound";
-import applyRoomEnvironment from "../pipeline/applyRoomEnvironment";
+import { getWSPositionOfTile } from "@/3d/tilenav/tilenav.utils";
+import playStepSound from "@/3d/tilenav/stepsound";
+import applyRoomEnvironment from "@/3d/pipeline/applyRoomEnvironment";
 
 export default function NavTilePainter() {
 

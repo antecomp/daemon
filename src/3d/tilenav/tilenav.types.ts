@@ -1,7 +1,3 @@
-import { XYZ, Orientation } from "@/shared/types/3d.types";
-import { Accessor, Setter } from "solid-js";
-import { SetStoreFunction } from "solid-js/store";
-
 /** Tile coordinate key formatted as "x,z" in grid space. */
 export type NavCoord = `${number},${number}`
 
@@ -55,6 +51,19 @@ export interface NavMap {
   }
 }
 
+export type NavPlayerPosition = {
+    tile: NavCoord;
+    facing: number;
+    /** Whether to ease or jump to tile */
+    warped?: boolean;
+};
+
+export type Occupant = {
+    tile: NavCoord;
+    // todo: feel free to pass state into this if needed.
+    onBump?: () => void;
+};
+
 export enum NavAction {
     StepForward,
     StepBack,
@@ -64,38 +73,7 @@ export enum NavAction {
     TurnRight
 }
 
-export type NavActionEvent = {
-    type: "move";
-    action: NavAction;
-    origin: NavCoord;
-    originDirection: Direction;
-    target: NavCoord;
-    success: boolean;
-} |
-{
-    type: "turn";
-    origin: NavCoord;
-    originDirection: Direction;
-    action: NavAction;
-    targetDirection: Direction;
-};
-
-export interface NavController {
-    state: Accessor<{
-        direction: Direction;
-        tile: NavCoord;
-        base: {
-            pos: XYZ;
-            ori: Orientation;
-        };
-    }>;
-    navMap: NavMap;
-    setNavMap: SetStoreFunction<NavMap>;
-    performNavAction: (action: NavAction) => void;
-    setCurrentTile: Setter<NavCoord>;
-    // TODO: Add support for this.
-    //setDirection: Setter<Direction>;
-    occupiedTiles: Accessor<NavCoord[]>;
-    occupyTile: (coord: NavCoord) => () => void;
-    navListen: (fn: (event: NavActionEvent) => void) => void;
-}
+export type NavEvent =
+    | { type: 'move'; from: NavCoord; to: NavCoord }
+    | { type: 'blocked'; from: NavCoord; to: NavCoord; reason: 'terrain' | 'occupied' }
+    | { type: 'turn'; fromFacing: Direction; toFacing: Direction };
