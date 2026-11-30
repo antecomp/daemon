@@ -1,3 +1,4 @@
+import { XYZ } from "@/shared/types/3d.types";
 import { NavCoord, NavMap } from "./tilenav.types";
 
 /** Convert NavCoord "x,z" to a [number, number] tuple.
@@ -14,7 +15,7 @@ export function tupleToNavCoord(tuple: [number, number]): NavCoord {
 }
 
 /** Returns Worldspace position of a tile coordinate, given some NM configuration. */
-export function getWSPositionOfTile(pos: NavCoord, nm: NavMap) {
+export function getWSPositionOfTile(pos: NavCoord, nm: NavMap): XYZ {
     const tileSize = nm.config.tileSize;
     const [tx, tz] = navCoordToTuple(pos);
     return [

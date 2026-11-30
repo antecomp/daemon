@@ -4,21 +4,11 @@ import createCamera from "../cam/createCamera";
 import { NavState } from "./createNavState";
 import { NavCoord, NavMap } from "./tilenav.types";
 import { XYZ } from "@/shared/types/3d.types";
-import { navCoordToTuple } from "./tilenav.utils";
+import { getWSPositionOfTile } from "./tilenav.utils";
 
 function cameraPositionForTile(tile: NavCoord, nm: NavMap): XYZ {
-    const [tx, tz] = navCoordToTuple(tile);
-    const size = nm.config.tileSize
-    const base = {
-        x: nm.config.offset.x,
-        y: nm.config.offset.y - nm.config.playerHeight,
-        z: nm.config.offset.z
-    }
-    return [
-        base.x + tx * size,
-        base.y - (nm.tiles[tile]?.height ?? 0),
-        base.z + tz * size 
-    ]
+    const [x, y, z] = getWSPositionOfTile(tile, nm);
+    return [x, y - nm.config.playerHeight, z];
 }
 
 export default function createNavCamera(
