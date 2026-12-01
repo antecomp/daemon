@@ -32,6 +32,11 @@ export const resolveYaw = (angle: number, ref: number, w: Winding = 'short') => 
         : near >= ref ? near - 360 : near + 360;
 };
 
+/** Creates a camera, returning it's component and the api to manage it.
+ * @param init Partial configuration that sets the base pose & settings of the camera.
+ * @param distance Raycaster interaction distance. Default `Infinity`
+ * @returns a {@link CameraController}. The camera's API and component.
+ */
 export default function createCamera(
     init: CamUpdate = {},
     distance: number = Infinity

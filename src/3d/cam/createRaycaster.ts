@@ -3,6 +3,7 @@ import { InteractableObject3D } from "@/core/interaction/interactable.types";
 import { PerspectiveCamera, Scene } from "lume";
 import { Object3D, Raycaster, Vector2 } from "three";
 
+/** Creates a raycaster and the methods to use it. Used by createCamera. */
 export default function createRaycaster(
     cam: PerspectiveCamera, 
     scene: Scene, 
