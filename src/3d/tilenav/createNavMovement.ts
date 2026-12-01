@@ -3,6 +3,7 @@ import { navCoordToTuple } from "./tilenav.utils";
 import { NavState } from "./createNavState";
 import { onCleanup, onMount } from "solid-js";
 import { ACTION_TIMING, KEY_TO_ACTIONS } from "./tilenav.config";
+import type createNav from "./createNav";
 
 // Directions -> Tile Deltas
 const dirDX = [0, -1, 0, 1];
@@ -25,13 +26,14 @@ const targetForDir = (tile: NavCoord, dir: Direction): NavCoord => {
 
 const normalizeDirection = (dir: number) => ((dir % 4) + 4) % 4 as Direction;
 
-// TODO: Rename this, I don't like this name.
+/** Handles keyboard navigation and movement events internally. Use {@link createNav} to set up navigation. */
 export default function createNavMovement(nav: NavState, blocked: () => boolean) {
 
     const heldActions = new Set<NavAction>();
     const nextAllowedTime = new Map<NavAction, number>();
 
     const listeners = new Set<(event: NavEvent) => void>();
+    /** Subscribes to navigation events. Returns a function to remove the listener. */
     const addNavMovementListener = (listener: (event: NavEvent) => void) => {
         listeners.add(listener);
         return () => listeners.delete(listener);
