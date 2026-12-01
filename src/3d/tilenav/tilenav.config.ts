@@ -1,11 +1,13 @@
 import { SparseRecord } from "@/shared/types/misc.types";
 import { NavAction } from "./tilenav.types";
 
+/** Timing values, in milliseconds, used when repeating a navigation action. */
 type ActionTiming = {
     initialDelay: number;
     repeatInterval: number;
 };
 
+/** Maps keyboard keys to the navigation actions they trigger. */
 export const KEY_TO_ACTIONS: SparseRecord<string, NavAction[]> = {
     w: [NavAction.StepForward],
     s: [NavAction.StepBack],
@@ -15,6 +17,7 @@ export const KEY_TO_ACTIONS: SparseRecord<string, NavAction[]> = {
     e: [NavAction.TurnRight]
 } as const;
 
+/** Sets the initial repeat delay and repeat interval for each navigation action. */
 export const ACTION_TIMING = {
     [NavAction.StepForward]: { initialDelay: 400, repeatInterval: 330 },
     [NavAction.StepBack]: { initialDelay: 400, repeatInterval: 310 },
