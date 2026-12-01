@@ -1,4 +1,3 @@
-import { DGDEV } from "@/devtools/dev";
 import { XYZ } from "@/shared/types/3d.types";
 import { Motor, onCleanup, onMount, RenderTask, type Element3D, type PerspectiveCamera, type Scene } from "lume";
 import { damp } from "three/src/math/MathUtils.js";
@@ -133,10 +132,6 @@ export default function createCamera(
             }
         }
     }
-
-
-    DGDEV.attach(goto, 'tgoto');
-    DGDEV.attach(override, 'tover');
 
     // -- tickers --
     const step = (dt: number) => {
