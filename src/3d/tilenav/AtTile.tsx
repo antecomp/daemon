@@ -2,16 +2,25 @@ import { createEffect, createMemo, onCleanup, ParentProps } from "solid-js";
 import { NavCoord } from "./tilenav.types";
 import { getWSPositionOfTile, navCoordToTuple, tupleToNavCoord } from "./tilenav.utils";
 import { useNavContext } from "./navContext";
+import type createNav from "./createNav";
 
-// Hey! Just make the children offset their y to get the height right. Don't make it the responsibility here.
-// Also note that you can totally do half tiles (i.e 0.5,0.5) to move within the tile dimensions here!
-interface AtTileProps extends ParentProps {
+/** Placement and interaction settings for {@link AtTile}. */
+export interface AtTileProps extends ParentProps {
+    /** Grid coordinate for the children. Fractional coordinates allow placement between tile centers. */
     pos: NavCoord,
+    /** Whether this tile blocks player movement. Defaults to `true`. */
     occupying?: boolean,
+    /** Called when the player attempts to move into this occupied tile. */
     onBump?: () => void,
+    /** Called when keyboard navigation moves the player onto this tile. Use `occupying={false}` for an entry trigger. */
     onEnter?: () => void
 }
 
+/** Positions children at a navigation coordinate and optionally occupies the nearest tile.
+ * Must be rendered inside the `Provider` returned by {@link createNav}. Children can offset their position as needed. 
+ * Occupancy and entry checks round fractional `pos` coordinates to the nearest tile 
+ * (i.e you can use fractions to position towards the edge of tiles).
+ */
 export default function AtTile(props: AtTileProps) {
 
     const nav = useNavContext();
