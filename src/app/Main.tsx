@@ -6,7 +6,8 @@ import EventLog from "./shell/hud/EventLog.tsx"
 import './main.css'
 import UILayerHost from "./shell/layers/UILayerHost"
 import InteractionProvider from "@/core/interaction/InteractionProvider"
-import { createSignal, Match, Switch } from "solid-js"
+import { createSignal, Match, onCleanup, onMount, Switch } from "solid-js"
+import { initPixelScale } from "@/platform/pixelScale"
 import { SKIP_NEW_GAME_LOGIN } from "@/config/init.config.ts"
 import Login from "@/features/login/Login.tsx"
 import VLBadge from "./shell/hud/VLBadge.tsx"
@@ -16,8 +17,11 @@ export default function Main() {
 
     const [gameStart, setGameStart] = createSignal(SKIP_NEW_GAME_LOGIN);
 
+    let gameRoot!: HTMLElement;
+    onMount(() => onCleanup(initPixelScale(gameRoot)));
+
     return (
-        <main id="game-root">
+        <main id="game-root" ref={gameRoot}>
             <Switch>
                 <Match when={gameStart()}>
                     <InteractionProvider>

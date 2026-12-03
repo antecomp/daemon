@@ -21,24 +21,30 @@
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeSpeed;
 
+  /* 1x fallbacks. Overridden at runtime with integer-scaled versions by
+     src/platform/pixelScale.ts so cursors match the game's pixel size. */
   --cursor_default: url('@/assets/ui/cursors/pra.png'), auto;
   --cursor_pointer: url('@/assets/ui/cursors/point.png'), auto;
+  --cursor_chat: url('@/assets/ui/cursors/pr_chat.png'), auto;
+  --cursor_interact: url('@/assets/ui/cursors/pra.png'), auto;
+  --cursor_observe: url('@/assets/ui/cursors/pr_obs.png'), auto;
+  --cursor_navigate: url('@/assets/ui/cursors/nav.png'), auto;
 }
 
 .cursor-chat {
-  cursor: url('@/assets/ui/cursors/pr_chat.png'), auto;
+  cursor: var(--cursor_chat);
 }
 
 .cursor-interact {
-  cursor: url('@/assets/ui/cursors/pra.png'), auto;
+  cursor: var(--cursor_interact);
 }
 
 .cursor-observe {
-  cursor: url('@/assets/ui/cursors/pr_obs.png'), auto;
+  cursor: var(--cursor_observe);
 }
 
 .cursor-navigate {
-  cursor: url('@/assets/ui/cursors/nav.png'), auto;
+  cursor: var(--cursor_navigate);
 }
 
 .cursor-pointer {
@@ -136,56 +142,11 @@ button {
   /* fallback */
 }
 
-/* Integer scale game when there's enough room using evil hacks to support every browser (even the bad ones) */
-@media screen and (min-width: 1978px) and (min-height: 1378px) {
-  @supports not (-moz-orient: block) {
-
-    /* chrome/webkit */
-    main {
-      zoom: 2;
-      /* zoom seems to do nearest neighbor scaling of everything :D */
-    }
-  }
-
-  @supports (-moz-orient: block) {
-
-    /* firefox does things differently because of course */
-    body {
-      scale: 2;
-      overflow: hidden;
-    }
-
-    #root,
-    .tooltip {
-      /* On firefox/chrome: perspective: 0px; makes the text not-blurry at normal scale
-                 But for firefox, but when zoomed in, it makes the text blurry again (lmao?) */
-      perspective: none;
-      transform: none;
-    }
-  }
-
-  /* upscale all the cursors too */
-  :root {
-    --cursor_default: url('@/assets/ui/cursors/pra_2x.png'), auto;
-    --cursor_pointer: url('@/assets/ui/cursors/point_2x.png'), auto;
-  }
-
-  .cursor-chat {
-    cursor: url('@/assets/ui/cursors/pr_chat_2x.png'), auto;
-  }
-
-  .cursor-interact {
-    cursor: url('@/assets/ui/cursors/pra_2x.png'), auto;
-  }
-
-  .cursor-observe {
-    cursor: url('@/assets/ui/cursors/pr_obs_2x.png'), auto;
-  }
-
-  .cursor-navigate {
-    cursor: url('@/assets/ui/cursors/nav_2x.png'), auto;
-  }
-
+/* Integer (device-pixel) scale, computed by src/platform/pixelScale.ts.
+   zoom does nearest-neighbour scaling of everything, in every modern browser
+   (Firefox supports it since v126). */
+main {
+  zoom: var(--game-zoom, 1);
 }
 
 ::-webkit-scrollbar {
@@ -202,49 +163,4 @@ button {
 
 ::-webkit-scrollbar-button {
   display: none;
-}
-
-/* Integer Scale On HiDPI Displays (Mac). 1.5 actually looks crisp because???? */
-@media screen and (min-resolution: 2dppx) and (min-width: 1483px) and (min-height: 1029px) {
-
-  @supports not (-moz-orient: block) {
-    main {
-      zoom: 1.5;
-    }
-  }
-
-  @supports (-moz-orient: block) {
-    body {
-      scale: 1.5;
-      overflow: hidden;
-    }
-
-    #root,
-    .tooltip {
-      perspective: none;
-      transform: none;
-    }
-  }
-
-  /* upscale all the cursors too */
-  :root {
-    --cursor_default: url('@/assets/ui/cursors/pra_2x.png'), auto;
-    --cursor_pointer: url('@/assets/ui/cursors/point_2x.png'), auto;
-  }
-
-  .cursor-chat {
-    cursor: url('@/assets/ui/cursors/pr_chat_2x.png'), auto;
-  }
-
-  .cursor-interact {
-    cursor: url('@/assets/ui/cursors/pra_2x.png'), auto;
-  }
-
-  .cursor-observe {
-    cursor: url('@/assets/ui/cursors/pr_obs_2x.png'), auto;
-  }
-
-  .cursor-navigate {
-    cursor: url('@/assets/ui/cursors/nav_2x.png'), auto;
-  }
 }
