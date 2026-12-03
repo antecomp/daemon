@@ -63,7 +63,10 @@ export default function applyDGShader(scene: Scene, mode = "quantized" as "quant
         throw new Error("[applyDGShader] Scene GL instance not ready yet. scene.glRenderer could not be found.");
     };
 
-    const composer = new EffectComposer(scene.glRenderer);
+    // Capture the renderer: lume clears scene.glRenderer when a scene is torn down
+    // (e.g. on scene switch), but this scene's drawScene may still fire after that.
+    const renderer = scene.glRenderer;
+    const composer = new EffectComposer(renderer);
 
     // Constant render dimensions regardless of scale. Preserve pixelation.
     const { width: WIDTH, height: HEIGHT } = dimensionOverride ?? SCENE_DIMENSIONS;
@@ -86,7 +89,7 @@ export default function applyDGShader(scene: Scene, mode = "quantized" as "quant
         rt.texture.minFilter = NearestFilter;
         rt.texture.magFilter = NearestFilter;
     }
-    syncCanvasResolution(scene.glRenderer, WIDTH, HEIGHT);
+    syncCanvasResolution(renderer, WIDTH, HEIGHT);
 
     // Some constants and data needed for shader logic...
     // @ts-ignore
@@ -126,7 +129,10 @@ export default function applyDGShader(scene: Scene, mode = "quantized" as "quant
         renderPass.camera = scene.threeCamera;
         outlinePass.renderCamera = scene.threeCamera;
 
-        syncCanvasResolution(scene.glRenderer!, WIDTH, HEIGHT);
+        // Stale pipeline (scene uninitialized or renderer replaced): nothing to draw to.
+        if (scene.glRenderer !== renderer) return;
+
+        syncCanvasResolution(renderer, WIDTH, HEIGHT);
         updateDitherUniforms(visualEffectPass, scene, WIDTH, HEIGHT, mode);
         updateOutlineUniforms(outlinePass);
 
