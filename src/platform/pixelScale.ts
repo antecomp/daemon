@@ -40,7 +40,7 @@ const MAX_CURSOR_PX = 128;
 const root = document.documentElement;
 
 let appliedZoom = NaN;
-let appliedCursorN = NaN;
+let deviceScale = NaN;
 let appliedDpr = NaN;
 let cursorBuild = 0;
 
@@ -106,13 +106,25 @@ function update(game: HTMLElement) {
         root.style.setProperty('--game-zoom', String(zoom));
     }
 
-    const cursorN = Math.max(1, Math.round(zoom * dpr));
-    if (cursorN !== appliedCursorN || dpr !== appliedDpr) {
-        appliedCursorN = cursorN;
+    const n = Math.max(1, Math.round(zoom * dpr));
+    if (n !== deviceScale || dpr !== appliedDpr) {
+        deviceScale = n;
         appliedDpr = dpr;
-        applyCursors(cursorN, dpr).catch(err =>
+        applyCursors(n, dpr).catch(err =>
             console.warn('[pixelScale] cursor build failed, using CSS fallbacks', err));
     }
+}
+
+/**
+ * Device pixels per art (CSS) pixel the game is currently displayed at,
+ * i.e. `round(zoom * devicePixelRatio)`. Integer whenever the game is crisp.
+ * Canvases should use this as their pixel ratio so their backing store maps
+ * 1:1 to device pixels and the browser never resamples them.
+ */
+export function getDeviceScale(): number {
+    return Number.isNaN(deviceScale)
+        ? Math.max(1, Math.round(window.devicePixelRatio || 1))
+        : deviceScale;
 }
 
 /**
