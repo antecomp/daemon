@@ -39,6 +39,12 @@ const MAX_CURSOR_PX = 128;
 
 const root = document.documentElement;
 
+/**
+ * Firefox supports `zoom` but it's completely scuffed.
+ * Use transform for firefox instead.
+ */
+const USE_TRANSFORM = CSS.supports('-moz-orient', 'block');
+
 let appliedZoom = NaN;
 let deviceScale = NaN;
 let appliedDpr = NaN;
@@ -104,6 +110,7 @@ function update(game: HTMLElement) {
     if (zoom !== appliedZoom) {
         appliedZoom = zoom;
         root.style.setProperty('--game-zoom', String(zoom));
+        root.classList.toggle('scale-via-transform', USE_TRANSFORM && zoom !== 1);
     }
 
     const n = Math.max(1, Math.round(zoom * dpr));

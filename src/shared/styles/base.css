@@ -143,10 +143,29 @@ button {
 }
 
 /* Integer (device-pixel) scale, computed by src/platform/pixelScale.ts.
-   zoom does nearest-neighbour scaling of everything, in every modern browser
-   (Firefox supports it since v126). */
+   Chrome/Safari: zoom does nearest-neighbour scaling of everything. */
 main {
   zoom: var(--game-zoom, 1);
+}
+
+/* Firefox: zoom is unreliable (SVGs, images, overlays mis-sized), so pixelScale.ts
+   adds this class and we scale with a transform instead. */
+.scale-via-transform {
+  main {
+    zoom: 1;
+  }
+
+  body {
+    scale: var(--game-zoom, 1);
+    overflow: hidden;
+  }
+
+  /* perspective: 0px keeps text crisp at 1x, but blurs it again under scale in Firefox. */
+  #root,
+  .tooltip {
+    perspective: none;
+    transform: none;
+  }
 }
 
 ::-webkit-scrollbar {
