@@ -5,7 +5,8 @@ import { createSignal, onMount } from "solid-js"
 import { EffectComposer, OutlinePass, OutputPass, RenderPass, ShaderPass } from "three/examples/jsm/Addons.js";
 import pp_fragshader from "@/3d/shaders/post-processing/dg.frag.glsl"
 import pp_vertshader from "@/3d/shaders/post-processing/pass.vert.glsl"
-import { Object3D, Object3DEventMap, Vector2 } from "three";
+import { NearestFilter, Object3D, Object3DEventMap, Vector2, WebGLRenderer } from "three";
+import { getDeviceScale } from "@/platform/pixelScale";
 import sleep from "@/shared/utils/sleep";
 
 function updateDitherUniforms(pass: ShaderPass, scene: Scene, sceneWidth: number, sceneHeight: number, mode: "normal" | "stable" | "quantized") {
@@ -40,6 +41,16 @@ function updateDitherUniforms(pass: ShaderPass, scene: Scene, sceneWidth: number
 
 }
 
+const _size = new Vector2();
+/** Keep the canvas backing store at WIDTH x HEIGHT x (device scale). Cheap no-op when unchanged. */
+function syncCanvasResolution(renderer: WebGLRenderer, width: number, height: number) {
+    const ratio = getDeviceScale();
+    const size = renderer.getSize(_size);
+    if (renderer.getPixelRatio() === ratio && size.x === width && size.y === height) return;
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(width, height, false); // false = don't update canvas.style
+}
+
 // Indicates a mesh to by outlined by the OutlinePass effect. Currently associated with "hovering" (mouseover).
 export const [outlinedMesh, setOutlinedMesh] = createSignal<Object3D<Object3DEventMap> | null>(null);
 
@@ -52,21 +63,33 @@ export default function applyDGShader(scene: Scene, mode = "quantized" as "quant
         throw new Error("[applyDGShader] Scene GL instance not ready yet. scene.glRenderer could not be found.");
     };
 
-    const composer = new EffectComposer(scene.glRenderer);
+    // Capture the renderer: lume clears scene.glRenderer when a scene is torn down
+    // (e.g. on scene switch), but this scene's drawScene may still fire after that.
+    const renderer = scene.glRenderer;
+    const composer = new EffectComposer(renderer);
 
     // Constant render dimensions regardless of scale. Preserve pixelation.
     const { width: WIDTH, height: HEIGHT } = dimensionOverride ?? SCENE_DIMENSIONS;
 
     /*
-    Composer pixel ratio controls the render/PP resolution. Keep resolution reliable through pipeline. We don't want to distort the dithering pattern on HiDPI.
-    glRenderer pixel ratio relates to the canvas being painted on. It should use the device ratio to keep pixels sharp and handle resizing correctly.
-    This configuration works well on both HiDPI and normal displays.
+    Composer pixel ratio controls the render/PP resolution. Keep it at 1 so the dither
+    pattern is computed on the true WIDTH x HEIGHT art-pixel grid.
+
+    The canvas backing store is sized to the game's *device* scale (integer device px per
+    art px, see pixelScale.ts): e.g. 3 on a 2dppx Mac at zoom 1.5. That way:
+      - the final pass upscales the composer output by an exact integer, using nearest
+        filtering (below), and
+      - the browser shows the canvas 1:1 in device pixels, so it never resamples it.
+    (Using devicePixelRatio here gives a 2x buffer that the browser stretches to 3x
+    unevenly, and the default linear filter on top of that blurs the dither.)
     */
     composer.setPixelRatio(1);
-    scene.glRenderer.setPixelRatio(window.devicePixelRatio);
-
     composer.setSize(WIDTH, HEIGHT);
-    scene.glRenderer.setSize(WIDTH, HEIGHT, false); // false = don't update canvas.style
+    for (const rt of [composer.renderTarget1, composer.renderTarget2]) {
+        rt.texture.minFilter = NearestFilter;
+        rt.texture.magFilter = NearestFilter;
+    }
+    syncCanvasResolution(renderer, WIDTH, HEIGHT);
 
     // Some constants and data needed for shader logic...
     // @ts-ignore
@@ -106,6 +129,10 @@ export default function applyDGShader(scene: Scene, mode = "quantized" as "quant
         renderPass.camera = scene.threeCamera;
         outlinePass.renderCamera = scene.threeCamera;
 
+        // Stale pipeline (scene uninitialized or renderer replaced): nothing to draw to.
+        if (scene.glRenderer !== renderer) return;
+
+        syncCanvasResolution(renderer, WIDTH, HEIGHT);
         updateDitherUniforms(visualEffectPass, scene, WIDTH, HEIGHT, mode);
         updateOutlineUniforms(outlinePass);
 
