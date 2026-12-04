@@ -34,22 +34,23 @@ function OppPlanEntry(props: {
         : null
 
     if (!entry) {
-        return <span class="opp-hint">
-            <div
-                onMouseEnter={() => props.showTooltip(MoveUnavailableTooltipContent)}
-                onMouseOut={() => props.hideTooltip()}
-            >
-                {OBFUSCATED_MOVE_STRING}
-            </div>
+        return <span
+            class="opp-hint"
+            onMouseEnter={() => props.showTooltip(MoveUnavailableTooltipContent)}
+            onMouseLeave={() => props.hideTooltip()}
+        >
+            <div>{OBFUSCATED_MOVE_STRING}</div>
         </span>
     }
 
     return (
-        <span class="opp-hint" classList={{ executing: props.isExecuting }}>
-            <div
-                onMouseEnter={() => props.showTooltip(() => <MoveTooltipContent runeName={props.moveName as MoveLexeme} lexicon={props.lexicon} />)}
-                onMouseOut={() => props.hideTooltip()}
-            >
+        <span
+            class="opp-hint"
+            classList={{ executing: props.isExecuting }}
+            onMouseEnter={() => props.showTooltip(() => <MoveTooltipContent runeName={props.moveName as MoveLexeme} lexicon={props.lexicon} />)}
+            onMouseLeave={() => props.hideTooltip()}
+        >
+            <div>
                 <img src={entry.icon} />
                 {entry.label}
             </div>
