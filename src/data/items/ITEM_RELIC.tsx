@@ -60,6 +60,7 @@ const ITEM_RELIC: Item = {
             pushUILayer({
                 id: PUZZLE_ID,
                 blockBehind: true,
+                lock: 'all',
                 classList: { centered: true },
                 component: () => <EnochPuzzle
                     target={getPuzzleText()}

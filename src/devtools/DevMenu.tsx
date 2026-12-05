@@ -95,6 +95,7 @@ export default function DevMenu() {
             <button onClick={() => pushUILayer({
                 id: 'test-puzzle',
                 blockBehind: true,
+                lock: 'all',
                 classList: {centered: true},
                 component: () => <EnochPuzzle
                     target="ATHENA"

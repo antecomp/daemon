@@ -196,7 +196,11 @@ export default function Demo() {
 
                 <AtTile pos='6,43'>
                     <Interactable
-                        interactions={[, dithonChatSequence,]}
+                        interactions={[
+                            () => addLogMessage('Try talking to him by selecting the chat bubble in the bottom right.'),
+                            dithonChatSequence,
+                            () => addLogMessage('Try talking to him by selecting the chat bubble in the bottom right.')
+                        ]}
                     >
                         <lume-gltf-model
                             id="DEVON"
