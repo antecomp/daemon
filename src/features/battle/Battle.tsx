@@ -34,7 +34,7 @@ export default function Battle(props: {
 
     const playerLexicon = extendLexicon(PLAYER_MOVE_LEXICON, props.playerProfile.display.lexicon);
 
-    const opponentLexicon = extendLexicon(COMMON_MOVE_LEXICON, props.opponentProfile.display.lexicon);
+    const opponentLexicon = extendLexicon(COMMON_MOVE_LEXICON, props.opponentProfile.display.lexicon ?? {});
 
     const { startMeltAnimation, filterID, filterSVG } = createMeltingEffect();
 

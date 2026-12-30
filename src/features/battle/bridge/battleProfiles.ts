@@ -75,7 +75,7 @@ export interface OpponentProfile {
     display: {
         name: string;
         icon: AssetURL;
-        lexicon: MoveLexiconOverrides;
+        lexicon?: MoveLexiconOverrides;
 
         initMessage?: string,
 

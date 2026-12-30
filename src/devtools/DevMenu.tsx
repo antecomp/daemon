@@ -41,6 +41,7 @@ import createPopup from "@/app/shell/popup/Popup";
 import { OPPONENT_FOX } from "@/data/battles/fox.ts";
 import { OPPONENT_PAC } from "@/data/battles/pac.ts";
 import { OPPONENT_MYSTERYMAN } from "@/data/battles/mysteryman.ts";
+import { OPPONENT_KUEBIKO } from "@/data/battles/kuebiko.ts";
 import showBattleTutorial from "@/features/battle/tutorial/BattleTutorial.tsx";
 import { OPPONENT_GHOST } from "@/data/battles/ghost.ts";
 import { DGDEV } from "./dev.ts";
@@ -71,7 +72,7 @@ export default function DevMenu() {
             </For>
             <h2>Battles</h2>
             <For each={[
-                OPPONENT_MIMICRY_NEW, OPPONENT_ANGEL, OPPONENT_SERPENT, OPPONENT_BNUY, OPPONENT_CROW, OPPONENT_FOX, OPPONENT_PAC, OPPONENT_MYSTERYMAN, OPPONENT_GHOST
+                OPPONENT_MIMICRY_NEW, OPPONENT_ANGEL, OPPONENT_SERPENT, OPPONENT_BNUY, OPPONENT_CROW, OPPONENT_FOX, OPPONENT_PAC, OPPONENT_MYSTERYMAN, OPPONENT_GHOST, OPPONENT_KUEBIKO
             ]}>
                 {opp => <button onClick={() => startNewBattle(opp)}>{opp.display.name}</button>}
             </For>
